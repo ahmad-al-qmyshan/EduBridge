@@ -1,9 +1,24 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-// ملاحظة لليدر: السطر القادم قد يظهر تحته خط أحمر مؤقتًا حتى تضغط Ctrl+S
-import 'l10n/app_localizations.dart';
+import 'screens/login_screen.dart'; // تأكد من أن هذا المسار صحيح في مشروعك
 
-void main() {
+void main() async {
+  // 1. التأكد من تهيئة أدوات فلاتر
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // 2. الربط اليدوي المباشر باستخدام بياناتك من الصورة
+  await Firebase.initializeApp(
+    options: const FirebaseOptions(
+      apiKey: "AIzaSyDlQtOFek-BqM2dud4rZcRaOb4dFriloYI",
+      authDomain: "edubridge-64607.firebaseapp.com",
+      projectId: "edubridge-64607",
+      storageBucket: "edubridge-64607.firebasestorage.app",
+      messagingSenderId: "297929347935",
+      appId: "1:297929347935:web:74a6ef7316228d2f2f5cea",
+      measurementId: "G-R4B8QNEZEK",
+    ),
+  );
+
   runApp(const MyApp());
 }
 
@@ -14,44 +29,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'EduBridge',
-      
-      // إعدادات اللغات (Localization)
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('ar'), // العربية
-        Locale('en'), // الإنجليزية
-      ],
-      // يمكنك تغيير 'ar' إلى 'en' لتجربة تحول لغة التطبيق بالكامل
-      locale: const Locale('ar'), 
-
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 43, 81, 207)),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00B894)),
         useMaterial3: true,
       ),
-      home: const LoginPage(),
-    );
-  }
-}
-
-class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        // هنا نستخدم النص المترجم من ملفات الـ .arb
-        title: Text(AppLocalizations.of(context)!.login),
-        centerTitle: true,
-      ),
-      body: const Center(
-        child: Text('مرحباً بك في منصة جسر التعليم'),
-      ),
+      // تشغيل شاشة تسجيل الدخول كبداية
+      home: const LoginScreen(),
     );
   }
 }
