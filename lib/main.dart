@@ -1,41 +1,53 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart'; // هذا السطر هو الحل
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart'; // تأكد من أن هذا المسار صحيح في مشروعك
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart'; // هذا الملف أساسي لتشغيل الفايربيس على الويب
+
+// استيراد الشاشات التي قمت بإنشائها
+import 'screens/welcome_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/signup_student_screen.dart';
+import 'screens/signup_company_screen.dart';
+import 'screens/main_wrapper.dart';
 
 void main() async {
-  // 1. التأكد من تهيئة أدوات فلاتر
+  // التأكد من استقرار الإضافات
   WidgetsFlutterBinding.ensureInitialized();
-
-  // 2. الربط اليدوي المباشر باستخدام بياناتك من الصورة
+  
+  // تهيئة Firebase مع إعدادات المنصة الحالية لضمان عدم ظهور الصفحة البيضاء
   await Firebase.initializeApp(
-    options: const FirebaseOptions(
-      apiKey: "AIzaSyDlQtOFek-BqM2dud4rZcRaOb4dFriloYI",
-      authDomain: "edubridge-64607.firebaseapp.com",
-      projectId: "edubridge-64607",
-      storageBucket: "edubridge-64607.firebasestorage.app",
-      messagingSenderId: "297929347935",
-      appId: "1:297929347935:web:74a6ef7316228d2f2f5cea",
-      measurementId: "G-R4B8QNEZEK",
-    ),
+    options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  runApp(const MyApp());
+  
+  runApp(const EduBridgeApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class EduBridgeApp extends StatelessWidget {
+  const EduBridgeApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EduBridge',
       debugShowCheckedModeBanner: false,
+      title: 'EduBridge',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF00B894)),
+        // قمنا بتعطيل الخط مؤقتاً لحل مشكلة Font manifest does not exist
+        // fontFamily: 'Cairo', 
+        primaryColor: const Color(0xFF2D50ED),
         useMaterial3: true,
       ),
-      // تشغيل شاشة تسجيل الدخول كبداية
-      home: const LoginScreen(),
+      
+      // نقطة البداية الأساسية
+      initialRoute: '/', 
+      
+      // جدول المسارات (Routes)
+      routes: {
+        '/': (context) => const WelcomeScreen(),
+        '/login': (context) => const LoginScreen(),
+        '/signup_student': (context) => const SignupStudentScreen(),
+        '/signup_company': (context) => const SignupCompanyScreen(),
+        '/home': (context) => const MainWrapper(),
+      },
     );
   }
 }

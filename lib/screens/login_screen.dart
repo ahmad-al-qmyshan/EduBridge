@@ -1,7 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'main_wrapper.dart'; // تأكد أن هذا هو اسم ملف شاشتك الرئيسية
-import 'signup_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:animate_do/animate_do.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -11,51 +10,28 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  // تعريف وحدات التحكم للنصوص لربطها بالـ TextFields
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  bool _isLoading = false; // لإظهار مؤشر تحميل عند الضغط
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  bool _isLoading = false;
+
+  // الألوان المعتمدة من التصميم
+  static const Color primaryBlue = Color(0xFF2D50ED);
+  static const Color darkNavy = Color(0xFF06112D);
 
   Future<void> _login() async {
-    // 1. التحقق من الحقول الفارغة قبل الاتصال بـ Firebase
-    if (_emailController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("الرجاء إدخال البريد الإلكتروني وكلمة المرور")),
-      );
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-
     try {
-      // 2. محاولة تسجيل الدخول عبر Firebase
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-
-      // إذا نجح التسجيل، ننتقل للواجهة الرئيسية (MainWrapper)
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const MainWrapper()),
-        );
-      }
+      if (mounted) Navigator.pushReplacementNamed(context, '/home');
     } on FirebaseAuthException catch (e) {
-      // 3. معالجة أخطاء Firebase بشكل دقيق لتجنب مشاكل الويب
-      String errorMessage = "حدث خطأ في تسجيل الدخول";
-      if (e.code == 'user-not-found') {
-        errorMessage = "لا يوجد مستخدم بهذا البريد الإلكتروني";
-      } else if (e.code == 'wrong-password') {
-        errorMessage = "كلمة المرور غير صحيحة";
-      } else if (e.code == 'invalid-email') {
-        errorMessage = "صيغة البريد الإلكتروني غير صحيحة";
-      }
-      
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage)));
-    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("عذراً، حدث خطأ غير متوقع")),
+        const SnackBar(content: Text("تأكد من البريد وكلمة المرور")),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -65,76 +41,113 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF00B894), // اللون الأساسي لـ EduBridge
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(25.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.school_rounded, size: 100, color: Colors.white),
-              const SizedBox(height: 10),
-              const Text(
-                "EduBridge",
-                style: TextStyle(color: Colors.white, fontSize: 35, fontWeight: FontWeight.bold),
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          // 1. الدائرة الزرقاء العلوية
+          Positioned(
+            top: -100,
+            right: -50,
+            child: FadeInDown(
+              child: Container(
+                width: 300,
+                height: 300,
+                decoration: const BoxDecoration(color: primaryBlue, shape: BoxShape.circle),
               ),
-              const SizedBox(height: 40),
-              Container(
-                padding: const EdgeInsets.all(25),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: "البريد الإلكتروني",
-                        prefixIcon: Icon(Icons.email_outlined),
-                        border: InputBorder.none,
-                      ),
-                    ),
-                    const Divider(),
-                    TextField(
-                      controller: _passwordController,
-                      obscureText: true,
-                      decoration: const InputDecoration(
-                        hintText: "كلمة المرور",
-                        prefixIcon: Icon(Icons.lock_outline),
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-              _isLoading
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF00B894),
-                        minimumSize: const Size.fromHeight(55),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                      ),
-                      onPressed: _login,
-                      child: const Text("تسجيل الدخول", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: () {
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const SignUpScreen()));
-                },
-                child: const Text(
-                  "ليس لديك حساب؟ سجل الآن",
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+
+          // 2. زر العودة والعنوان (تم تعريب النصوص)
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: darkNavy),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "تسجيل الدخول", // تعريب العنوان
+                    style: TextStyle(fontSize: 35, fontWeight: FontWeight.bold, color: darkNavy),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // 3. الجزء السفلي (الحاوية الداكنة)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: FadeInUp(
+              child: Container(
+                height: MediaQuery.of(context).size.height * 0.65,
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
+                decoration: const BoxDecoration(
+                  color: darkNavy,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(50)),
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text("البريد الإلكتروني أو رقم الهاتف", style: TextStyle(color: Colors.white, fontSize: 16)),
+                      const SizedBox(height: 10),
+                      _buildInputField(_emailController, "*****@gamil.com", false), // تعريب التلميح
+                      const SizedBox(height: 25),
+                      const Text("كلمة المرور", style: TextStyle(color: Colors.white, fontSize: 16)),
+                      const SizedBox(height: 10),
+                      _buildInputField(_passwordController, "********", true),
+                      const SizedBox(height: 50),
+                      
+                      // زر الدخول
+                      Center(
+                        child: SizedBox(
+                          width: 180,
+                          height: 55,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _login,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: primaryBlue,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                            ),
+                            child: _isLoading 
+                              ? const CircularProgressIndicator(color: Colors.white)
+                              : const Text("دخول", style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInputField(TextEditingController controller, String hint, bool isPassword) {
+    return TextFormField(
+      controller: controller,
+      obscureText: isPassword,
+      textAlign: TextAlign.right, // توجيه النص لليمين للغة العربية
+      style: const TextStyle(color: Colors.white),
+      validator: (value) => (value == null || value.isEmpty) ? "هذا الحقل مطلوب" : null, // تعريب الخطأ
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.grey),
+        filled: true,
+        fillColor: Colors.white.withOpacity(0.1),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.transparent)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: primaryBlue, width: 1.5)),
       ),
     );
   }

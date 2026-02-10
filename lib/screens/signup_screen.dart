@@ -1,5 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:animate_do/animate_do.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -9,110 +11,162 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  // تعريف الـ Controllers لاستلام البيانات من المستخدم
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _nameController = TextEditingController();
+  // مفتاح التحقق من النموذج
+  final _formKey = GlobalKey<FormState>();
+  
+  // وحدات التحكم بالنصوص لجلب البيانات
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _fatherNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
   bool _isLoading = false;
 
-  Future<void> _signUp() async {
-    // 1. التحقق من البيانات قبل الإرسال
-    if (_emailController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("الرجاء ملء كافة الحقول")),
-      );
-      return;
-    }
-    
-    if (_passwordController.text.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("كلمة المرور يجب أن لا تقل عن 6 خانات")),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      // 2. أمر إنشاء الحساب في Firebase
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text.trim(),
-      );
-
-      // إذا نجح، نعود لصفحة تسجيل الدخول
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول")),
+  // دالة التسجيل في Firebase وحفظ البيانات في Firestore
+  Future<void> _handleSignUp() async {
+    if (_formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
+      try {
+        // 1. إنشاء الحساب في Firebase Auth
+        UserCredential userCredential = await FirebaseAuth.instance
+            .createUserWithEmailAndPassword(
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim(),
         );
-        Navigator.pop(context);
+
+        // 2. حفظ بيانات الطالب في مجموعة "students" في Firestore
+        await FirebaseFirestore.instance
+            .collection('students')
+            .doc(userCredential.user!.uid)
+            .set({
+          'firstName': _firstNameController.text.trim(),
+          'fatherName': _fatherNameController.text.trim(),
+          'lastName': _lastNameController.text.trim(),
+          'email': _emailController.text.trim(),
+          'role': 'student',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+
+        // الانتقال للرئيسية بعد النجاح
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/home');
+        }
+      } on FirebaseAuthException catch (e) {
+        String message = "حدث خطأ أثناء التسجيل";
+        if (e.code == 'email-already-in-use') message = "البريد الإلكتروني مستخدم بالفعل";
+        if (e.code == 'weak-password') message = "كلمة المرور ضعيفة جداً";
+        
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
       }
-    } on FirebaseAuthException catch (e) {
-      // 3. معالجة أخطاء الويب (TypeError) التي واجهتها سابقاً
-      String message = "حدث خطأ في التسجيل";
-      if (e.code == 'email-already-in-use') message = "هذا البريد مستخدم بالفعل";
-      else if (e.code == 'weak-password') message = "كلمة المرور ضعيفة جداً";
-      
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("حدث خطأ غير متوقع")),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    const Color primaryBlue = Color(0xFF2D50ED);
+    const Color darkNavy = Color(0xFF1D2747);
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text("إنشاء حساب جديد", style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFF00B894),
-        elevation: 0,
-      ),
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(25.0),
-        child: Column(
+        child: Stack(
           children: [
-            const SizedBox(height: 20),
-            const Icon(Icons.person_add_alt_1_rounded, size: 80, color: Color(0xFF00B894)),
-            const SizedBox(height: 40),
-            
-            // حقول الإدخال
-            _buildTextField(_nameController, "الاسم الكامل", Icons.person_outline),
-            const SizedBox(height: 20),
-            _buildTextField(_emailController, "البريد الإلكتروني", Icons.email_outlined),
-            const SizedBox(height: 20),
-            _buildTextField(_passwordController, "كلمة المرور", Icons.lock_outline, isPassword: true),
-            
-            const SizedBox(height: 40),
-            
-            _isLoading 
-              ? const CircularProgressIndicator(color: Color(0xFF00B894))
-              : ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00B894),
-                    minimumSize: const Size.fromHeight(55),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                  ),
-                  onPressed: _signUp,
-                  child: const Text("إنشاء الحساب", style: TextStyle(color: Colors.white, fontSize: 18)),
+            // المنحنى العلوي
+            Positioned(
+              top: -100,
+              right: -50,
+              child: FadeInRight(
+                child: CircleAvatar(radius: 160, backgroundColor: darkNavy),
+              ),
+            ),
+            // زر الرجوع
+            Positioned(
+              top: 50,
+              left: 20,
+              child: FadeInLeft(
+                child: IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new, color: darkNavy, size: 28),
+                  onPressed: () => Navigator.pop(context),
                 ),
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 30),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 150),
+                    FadeInLeft(
+                      child: const Text(
+                        "إنشاء\nحساب",
+                        style: TextStyle(fontSize: 45, fontWeight: FontWeight.bold, color: darkNavy, height: 1.2),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                    
+                    // الحقول مع التحقق (Validation)
+                    _buildTextField(_firstNameController, "الاسم الأول", Icons.person_outline, (val) => val!.isEmpty ? "مطلوب" : null),
+                    const SizedBox(height: 15),
+                    _buildTextField(_fatherNameController, "اسم الأب", Icons.person_add_alt, (val) => val!.isEmpty ? "مطلوب" : null),
+                    const SizedBox(height: 15),
+                    _buildTextField(_lastNameController, "اسم العائلة", Icons.people_outline, (val) => val!.isEmpty ? "مطلوب" : null),
+                    const SizedBox(height: 15),
+                    _buildTextField(_emailController, "البريد الإلكتروني", Icons.email_outlined, (val) {
+                      if (val == null || !val.contains('@')) return "أدخل بريداً صحيحاً";
+                      return null;
+                    }),
+                    const SizedBox(height: 15),
+                    _buildTextField(_passwordController, "كلمة المرور", Icons.lock_outline, (val) {
+                      if (val == null || val.length < 8) return "يجب أن تكون 8 خانات على الأقل";
+                      return null;
+                    }, isPass: true),
+
+                    const SizedBox(height: 40),
+                    
+                    // زر التسجيل مع مؤشر التحميل
+                    FadeInUp(
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _handleSignUp,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryBlue,
+                          minimumSize: const Size.fromHeight(60),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        ),
+                        child: _isLoading 
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : const Text("إنشاء حساب", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                    const SizedBox(height: 30),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTextField(TextEditingController controller, String label, IconData icon, {bool isPassword = false}) {
-    return TextField(
+  Widget _buildTextField(TextEditingController controller, String hint, IconData icon, String? Function(String?)? validator, {bool isPass = false}) {
+    return TextFormField(
       controller: controller,
-      obscureText: isPassword,
+      obscureText: isPass,
+      textAlign: TextAlign.right,
+      validator: validator,
       decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: const Color(0xFF00B894)),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
+        prefixIcon: Icon(icon, color: const Color(0xFF2D50ED)),
+        hintText: hint,
+        filled: true,
+        fillColor: const Color(0xFFF5F5F5),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+        errorStyle: const TextStyle(height: 0.8),
       ),
     );
   }

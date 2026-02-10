@@ -1,5 +1,5 @@
 {
-  "@@locale": "en",
   "login": "Login",
-  "profileTitle": "Profile"
+  "welcomeMessage": "Welcome to EduBridge",
+  "signup": "Sign Up"
 }
