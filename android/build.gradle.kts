@@ -1,6 +1,6 @@
 plugins {
     // هذا السطر هو مفتاح الربط مع خدمات جوجل
-    id("com.google.gms.google-services") version "4.4.0" apply false
+    id("com.google.gms.google-services") version "4.3.15" apply false
 }
 
 allprojects {

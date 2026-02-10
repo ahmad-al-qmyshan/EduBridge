@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme_manager.dart';
+import 'theme_manager.dart';
 
 class ApplicationsScreen extends StatelessWidget {
   const ApplicationsScreen({super.key});

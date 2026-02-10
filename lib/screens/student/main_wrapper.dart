@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme_manager.dart';
+import 'theme_manager.dart';
 import 'home_screen.dart';
 import 'opportunities_screen.dart';
 import 'applications_screen.dart';

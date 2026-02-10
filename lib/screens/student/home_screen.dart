@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme_manager.dart';
+import 'theme_manager.dart';
 import 'profile_screen.dart' hide ThemeManager;
 import 'opportunities_screen.dart';
 
