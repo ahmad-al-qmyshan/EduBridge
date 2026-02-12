@@ -6,7 +6,11 @@ class EditProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("تعديل البروفايل"), backgroundColor: const Color(0xFF00B894), foregroundColor: Colors.white),
+      appBar: AppBar(
+        title: const Text("تعديل البروفايل"),
+        backgroundColor: const Color(0xFF00B894),
+        foregroundColor: Colors.white,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -17,10 +21,16 @@ class EditProfileScreen extends StatelessWidget {
             _buildEditField("الجامعة", "جامعة الملك خالد"),
             const SizedBox(height: 30),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00B894), minimumSize: const Size.fromHeight(55)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00B894),
+                minimumSize: const Size.fromHeight(55),
+              ),
               onPressed: () => Navigator.pop(context),
-              child: const Text("حفظ التغييرات", style: TextStyle(color: Colors.white)),
-            )
+              child: const Text(
+                "حفظ التغييرات",
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
           ],
         ),
       ),
@@ -32,7 +42,10 @@ class EditProfileScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
         initialValue: initialValue,
-        decoration: InputDecoration(labelText: label, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        ),
       ),
     );
   }
