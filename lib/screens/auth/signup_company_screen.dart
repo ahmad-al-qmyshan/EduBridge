@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-// import 'package:google_sign_in/google_sign_in.dart'; // تأكد من وجود المكتبة
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignupCompanyScreen extends StatefulWidget {
   const SignupCompanyScreen({super.key});
@@ -11,12 +12,10 @@ class SignupCompanyScreen extends StatefulWidget {
 
 class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
   final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
-  // Controllers (وحدات التحكم بالحقول بناءً على المودل)
-  final TextEditingController _nameController =
-      TextEditingController(); // اسم الشركة
-  final TextEditingController _crController =
-      TextEditingController(); // السجل التجاري
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _crController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _websiteController = TextEditingController();
@@ -26,9 +25,8 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
   final TextEditingController _confirmPasswordController =
       TextEditingController();
 
-  String? selectedSector; // لتخزين القطاع المختار
+  String? selectedSector;
 
-  // قائمة قطاعات الأعمال الشائعة
   final List<String> businessSectors = [
     'تقنية المعلومات والبرمجيات',
     'الهندسة والإنشاءات',
@@ -36,12 +34,66 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
     'التسويق والإعلان',
     'التعليم والتدريب',
     'الرعاية الصحية',
-    'التصنيع والإنتاج',
-    'الاستشارات الإدارية',
+    'التصنيع',
     'أخرى',
   ];
 
-  // دالة الديكور الموحد (نفس المستخدمة في شاشة الطالب)
+  // دالة تسجيل الشركة
+  Future<void> _registerCompany() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _isLoading = true);
+
+    try {
+      // 1. إنشاء الحساب
+      UserCredential userCred = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim(),
+          );
+
+      // 2. حفظ البيانات
+      await FirebaseFirestore.instance
+          .collection('companies')
+          .doc(userCred.user!.uid)
+          .set({
+            'uid': userCred.user!.uid,
+            'name': _nameController.text.trim(),
+            'registrationNumber': _crController.text.trim(),
+            'city': _cityController.text.trim(),
+            'email': _emailController.text.trim(),
+            'sector': selectedSector,
+            'website': _websiteController.text.trim(),
+            'googleMaps': _mapsController.text.trim(),
+            'description': _descController.text.trim(),
+            'role': 'company', // لتمييز نوع الحساب
+            'createdAt': FieldValue.serverTimestamp(),
+          });
+
+      // 3. تسجيل الخروج
+      await FirebaseAuth.instance.signOut();
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("تم تسجيل المنشأة بنجاح! يرجى تسجيل الدخول."),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 3),
+          ),
+        );
+        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+      }
+    } on FirebaseAuthException catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message ?? "حدث خطأ"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   InputDecoration _uiKitDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
@@ -49,45 +101,19 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
       prefixIcon: Icon(icon, color: const Color(0xFF4FA8E5), size: 20),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFD1E9FF)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF4FA8E5), width: 1.8),
+        borderSide: const BorderSide(color: Color(0xFF4FA8E5)),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent, width: 1),
+        borderSide: const BorderSide(color: Colors.redAccent),
       ),
     );
-  }
-
-  // دالة التسجيل (سيتم ربطها بـ Auth Service لاحقاً)
-  void _submitRegistration() {
-    if (_formKey.currentState!.validate()) {
-      // هنا سنقوم لاحقاً بإنشاء كائن CompanyModel وإرساله للفايربيس
-      /*
-      final newCompany = CompanyModel(
-        id: '', // سيتم تعيينه من فايربيس
-        registrationNumber: _crController.text,
-        name: _nameController.text,
-        city: _cityController.text,
-        email: _emailController.text,
-        sector: selectedSector!,
-        googleMapsUrl: _mapsController.text,
-        websiteUrl: _websiteController.text,
-        description: _descController.text,
-        logoUrl: '', // يمكن رفعه لاحقاً
-      );
-      */
-      print("✅ بيانات الشركة جاهزة للإرسال: ${_nameController.text}");
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("جاري إنشاء حساب المنشأة...")),
-      );
-    }
   }
 
   @override
@@ -97,10 +123,9 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
         title: const Text(
           "حساب منشأة جديد",
-          style: TextStyle(color: Colors.black87, fontSize: 18),
+          style: TextStyle(color: Colors.black, fontSize: 18),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF4FA8E5)),
@@ -112,47 +137,18 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
         child: Form(
           key: _formKey,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(
-                Icons.business_center_rounded,
-                size: 60,
-                color: Color(0xFF4FA8E5),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                "سجّل شركتك وابحث عن أفضل المواهب",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16, color: Colors.grey),
-              ),
-              const SizedBox(height: 30),
-
-              // --- بيانات الشركة الأساسية ---
               _buildField("اسم المنشأة", Icons.business, _nameController),
               const SizedBox(height: 15),
-
               Row(
                 children: [
                   Expanded(
                     flex: 3,
-                    child: TextFormField(
-                      controller: _crController,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(
-                          10,
-                        ), // السجل التجاري عادة 10 أرقام
-                      ],
-                      decoration: _uiKitDecoration(
-                        "السجل التجاري",
-                        Icons.verified_user_outlined,
-                      ),
-                      validator: (val) {
-                        if (val == null || val.isEmpty) return 'مطلوب';
-                        if (val.length < 10) return 'يجب أن يكون 10 أرقام';
-                        return null;
-                      },
+                    child: _buildField(
+                      "السجل التجاري",
+                      Icons.verified_user,
+                      _crController,
+                      isNumber: true,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -167,122 +163,64 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
                 ],
               ),
               const SizedBox(height: 15),
-
-              // --- القطاع (Dropdown) ---
               DropdownButtonFormField<String>(
-                decoration: _uiKitDecoration(
-                  "مجال/قطاع الشركة",
-                  Icons.category_outlined,
-                ),
+                decoration: _uiKitDecoration("القطاع", Icons.category),
                 dropdownColor: Colors.white,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Color(0xFF4FA8E5),
-                ),
                 items: businessSectors
-                    .map(
-                      (sector) => DropdownMenuItem(
-                        value: sector,
-                        child: Text(
-                          sector,
-                          style: const TextStyle(fontSize: 13),
-                        ),
-                      ),
-                    )
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                     .toList(),
                 onChanged: (val) => setState(() => selectedSector = val),
-                validator: (val) => val == null ? 'يرجى اختيار القطاع' : null,
               ),
               const SizedBox(height: 15),
-
-              // --- معلومات التواصل ---
               _buildField(
-                "البريد الإلكتروني الرسمي",
+                "البريد الإلكتروني",
                 Icons.email_outlined,
                 _emailController,
-                validator: (val) {
-                  if (val == null || !val.contains('@')) return 'بريد غير صالح';
-                  return null;
-                },
               ),
               const SizedBox(height: 15),
-
-              _buildField(
-                "الموقع الإلكتروني (اختياري)",
-                Icons.language,
-                _websiteController,
-                isRequired: false,
-              ),
-              const SizedBox(height: 15),
-
-              _buildField(
-                "رابط خرائط جوجل (اختياري)",
-                Icons.map_outlined,
-                _mapsController,
-                isRequired: false,
-              ),
-              const SizedBox(height: 15),
-
-              // --- الوصف ---
-              TextFormField(
-                controller: _descController,
-                maxLines: 3,
-                decoration: _uiKitDecoration(
-                  "نبذة عن الشركة",
-                  Icons.description_outlined,
-                ),
-                validator: (val) =>
-                    val!.isEmpty ? 'يرجى كتابة نبذة تعريفية' : null,
-              ),
-              const SizedBox(height: 15),
-
-              // --- كلمة المرور ---
               _buildField(
                 "كلمة المرور",
                 Icons.lock_outline,
                 _passwordController,
                 isPassword: true,
-                validator: (value) {
-                  if (value == null || value.length < 6)
-                    return 'كلمة المرور قصيرة جداً';
-                  return null;
-                },
               ),
               const SizedBox(height: 15),
-
               _buildField(
                 "تأكيد كلمة المرور",
                 Icons.lock_reset,
                 _confirmPasswordController,
                 isPassword: true,
-                validator: (val) {
-                  return val != _passwordController.text
-                      ? 'كلمة المرور غير متطابقة'
-                      : null;
-                },
+                validator: (val) =>
+                    val != _passwordController.text ? 'غير متطابقة' : null,
               ),
 
               const SizedBox(height: 40),
-
-              // --- زر التسجيل ---
               ElevatedButton(
-                onPressed: _submitRegistration,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4FA8E5),
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                onPressed: _isLoading ? null : _registerCompany,
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: Colors.white)
+                    : const Text("إنشاء حساب منشأة"),
+              ),
+
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "لديك حساب بالفعل؟ ",
+                    style: TextStyle(color: Colors.grey),
                   ),
-                  elevation: 2,
-                ),
-                child: const Text(
-                  "إنشاء حساب منشأة",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, '/login'),
+                    child: const Text(
+                      "تسجيل الدخول",
+                      style: TextStyle(
+                        color: Color(0xFF4FA8E5),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               const SizedBox(height: 20),
             ],
@@ -292,26 +230,20 @@ class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
     );
   }
 
-  // Widget مساعد لبناء الحقول النصية العادية
   Widget _buildField(
     String label,
     IconData icon,
     TextEditingController controller, {
     bool isPassword = false,
-    bool isRequired = true,
+    bool isNumber = false,
     String? Function(String?)? validator,
   }) {
     return TextFormField(
       controller: controller,
       obscureText: isPassword,
+      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
       decoration: _uiKitDecoration(label, icon),
-      validator:
-          validator ??
-          (val) {
-            if (isRequired && (val == null || val.isEmpty))
-              return 'هذا الحقل مطلوب';
-            return null;
-          },
+      validator: validator ?? (val) => val!.isEmpty ? 'مطلوب' : null,
     );
   }
 }
