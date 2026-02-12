@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "297929347935",
+    "project_id": "edubridge-64607",
+    "storage_bucket": "edubridge-64607.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:297929347935:android:2f966002f5492f952f5cea",
+        "android_client_info": {
+          "package_name": "com.example.edubridge"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "297929347935-bnpg4eer4nb8q4rbp1rt31pegvp24m1s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.edubridge",
+            "certificate_hash": "1b3de1e1291b528f9e2c4a993976d705de72c48e"
+          }
+        },
+        {
+          "client_id": "297929347935-4cknuehcd8ua20nvht3lga3scct53qpp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0b_p97tlAusNC2RasUGEqfM1LqYNRk3E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "297929347935-4cknuehcd8ua20nvht3lga3scct53qpp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "297929347935-2r4kdpftktg8nj3t7feigado5p3l6848.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.edubridge"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
