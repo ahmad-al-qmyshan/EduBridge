@@ -2,67 +2,79 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class OpportunityModel {
   final String id;
-  final String companyId;      // لربط الفرصة بالشركة الأم (لجلب الموقع والشعار)
-  final String title;          // مسمى الفرصة (مثلاً: مطور تطبيقات)
-  final String description;    // وصف المهام
-  final DateTime startDate;    // تاريخ المباشرة
-  final DateTime deadline;     // آخر موعد للتقديم
-  final int vacancies;         // عدد الطلاب المطلوبين (السعة)
-  final List<String> requirements; // المهارات المطلوبة (Python, Flutter..)
-  
-  // إضافات "الليدر" لزيادة الاحترافية:
-  final String type;           // نوع التدريب (صيفي، تعاوني CO-OP، عن بعد)
-  final String status;         // حالة الفرصة (نشطة، مكتملة، ملغاة)
-  final int appliedCount;      // عدد الطلاب الذين قدموا فعلياً (للمفاضلة)
-  final List<String> benefits; // المميزات (مكافأة مالية، شهادة معتمدة)
+  final String title;
+  final String companyName;
+  final String location;
+  final String region;
+  final String type;
+  final String duration;
+  final String salary;
+  final String major;
+  final String description;
+  final String requirements;
+  final DateTime? createdAt;
 
   OpportunityModel({
     required this.id,
-    required this.companyId,
     required this.title,
+    required this.companyName,
+    required this.location,
+    required this.region,
+    required this.type,
+    required this.duration,
+    required this.salary,
+    required this.major,
     required this.description,
-    required this.startDate,
-    required this.deadline,
-    required this.vacancies,
     required this.requirements,
-    this.type = 'حضوري',
-    this.status = 'active',
-    this.appliedCount = 0,
-    this.benefits = const [],
+    this.createdAt,
   });
 
-  // من Firestore إلى Model
-  factory OpportunityModel.fromMap(Map<String, dynamic> data, String docId) {
+  // تحويل البيانات القادمة من فايربيس إلى كائن داخل التطبيق
+  factory OpportunityModel.fromMap(Map<String, dynamic> map, String documentId) {
+    // Safely handle the 'requirements' field which might be a List from the seeder
+    // or a String from manual entry.
+    String requirementsString;
+    if (map['requirements'] is List) {
+      requirementsString = (map['requirements'] as List).join('\n• ');
+      if (requirementsString.isNotEmpty) {
+        requirementsString = '• $requirementsString';
+      }
+    } else {
+      requirementsString = map['requirements']?.toString() ?? '';
+    }
+
     return OpportunityModel(
-      id: docId,
-      companyId: data['companyId'] ?? '',
-      title: data['title'] ?? '',
-      description: data['description'] ?? '',
-      startDate: (data['startDate'] as Timestamp).toDate(),
-      deadline: (data['deadline'] as Timestamp).toDate(),
-      vacancies: data['vacancies'] ?? 1,
-      requirements: List<String>.from(data['requirements'] ?? []),
-      type: data['type'] ?? 'حضوري',
-      status: data['status'] ?? 'active',
-      appliedCount: data['appliedCount'] ?? 0,
-      benefits: List<String>.from(data['benefits'] ?? []),
+      id: documentId,
+      title: map['title']?.toString() ?? '',
+      companyName: map['companyName']?.toString() ?? '',
+      location: map['location']?.toString() ?? '',
+      region: map['region']?.toString() ?? '',
+      type: map['type']?.toString() ?? '',
+      duration: map['duration']?.toString() ?? '',
+      salary: map['salary']?.toString() ?? 'Not specified',
+      major: map['major']?.toString() ?? '',
+      description: map['description']?.toString() ?? '',
+      requirements: requirementsString,
+      createdAt: map['createdAt'] != null 
+          ? (map['createdAt'] as Timestamp).toDate() 
+          : null,
     );
   }
 
-  // من Model إلى Firestore
+  // تحويل البيانات من التطبيق إلى فايربيس
   Map<String, dynamic> toMap() {
     return {
-      'companyId': companyId,
       'title': title,
-      'description': description,
-      'startDate': startDate,
-      'deadline': deadline,
-      'vacancies': vacancies,
-      'requirements': requirements,
+      'companyName': companyName,
+      'location': location,
+      'region': region,
       'type': type,
-      'status': status,
-      'appliedCount': appliedCount,
-      'benefits': benefits,
+      'duration': duration,
+      'salary': salary,
+      'major': major,
+      'description': description,
+      'requirements': requirements,
+      'createdAt': createdAt ?? FieldValue.serverTimestamp(),
     };
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../models/opportunity_model.dart';
+import '../../services/database_service.dart';
+import 'package:get/get.dart';
 
 class AddOpportunityScreen extends StatefulWidget {
   const AddOpportunityScreen({super.key});
@@ -10,17 +12,40 @@ class AddOpportunityScreen extends StatefulWidget {
 }
 
 class _AddOpportunityScreenState extends State<AddOpportunityScreen> {
-  // معرفات الحقول للتحكم في النصوص
+  final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
+  final _locationController = TextEditingController(); // For City
+  final _salaryController = TextEditingController();
+  final _durationController = TextEditingController();
   final _descController = TextEditingController();
-  final _locationController = TextEditingController();
+  final _requirementsController = TextEditingController();
+
+  String? _selectedRegion;
+  String? _selectedMajor;
+  String? _selectedType;
+
   bool _isLoading = false;
 
-  // دالة رفع البيانات إلى Firestore
+  // Data for dropdowns
+  final List<String> _regions = ['Riyadh', 'Makkah', 'Eastern', 'Asir', 'Madinah', 'Tabuk', 'Qassim', 'Hail', 'Jazan', 'Najran', 'Al Baha', 'Northern Borders', 'Al Jouf'];
+  final List<String> _fields = ['Computer Science & IT', 'Business & Administration', 'Engineering & Architecture', 'Health Sciences', 'Humanities & Arts', 'Sciences'];
+  final List<String> _types = ['Summer Internship', 'Cooperative Training'];
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _locationController.dispose();
+    _salaryController.dispose();
+    _durationController.dispose();
+    _descController.dispose();
+    _requirementsController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submitOpportunity() async {
-    if (_titleController.text.isEmpty || _descController.text.isEmpty) {
+    if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("الرجاء تعبئة البيانات الأساسية")),
+        const SnackBar(content: Text("الرجاء تعبئة جميع الحقول المطلوبة")),
       );
       return;
     }
@@ -29,15 +54,30 @@ class _AddOpportunityScreenState extends State<AddOpportunityScreen> {
 
     try {
       final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        setState(() => _isLoading = false);
+        return;
+      }
       
-      // إضافة مستند جديد في كولكشن opportunities
-      await FirebaseFirestore.instance.collection('opportunities').add({
-        'title': _titleController.text,
-        'description': _descController.text,
-        'location': _locationController.text,
-        'companyId': user?.uid, // ربط الفرصة بالشركة اللي أضافتها
-        'createdAt': FieldValue.serverTimestamp(), // توقت الإضافة تلقائياً
-      });
+      // Using a dummy company name for now. This should be fetched from the company's profile.
+      const String companyName = "EduBridge Partner Company";
+
+      final newOpportunity = OpportunityModel(
+        id: '', // Firestore will generate this.
+        title: _titleController.text.trim(),
+        companyName: companyName,
+        location: _locationController.text.trim(),
+        region: 'Riyadh',
+        type: 'Summer Internship',
+        duration: '3 months',
+        salary: '5000 SAR',
+        major: 'Computer Science & IT',
+        description: _descController.text.trim(),
+        requirements: '',
+        createdAt: DateTime.now(),
+      );
+
+      await DatabaseService().addOpportunity(newOpportunity);
 
       if (mounted) {
         Navigator.pop(context); // العودة للخلف بعد النجاح

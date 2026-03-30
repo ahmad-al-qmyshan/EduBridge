@@ -1,91 +1,168 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../../models/opportunity_model.dart';
+import 'add_opportunity_screen.dart';
 
+// =============================================================================
+// GetX Controller for Company Home
+// =============================================================================
+class CompanyHomeController extends GetxController {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  final myOpportunities = <OpportunityModel>[].obs;
+  final isLoading = true.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchMyOpportunities();
+  }
+
+  void fetchMyOpportunities() {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      isLoading.value = false;
+      return;
+    }
+
+    // Fetch real-time data filtered by company ID
+    _firestore
+        .collection('Opportunities')
+        .where('companyId', isEqualTo: uid)
+        .snapshots()
+        .listen(
+      (snapshot) {
+        myOpportunities.value = snapshot.docs
+            .map((doc) => OpportunityModel.fromMap(doc.data(), doc.id))
+            .toList();
+        isLoading.value = false;
+      },
+      onError: (e) {
+        isLoading.value = false;
+        Get.snackbar("Error", "Failed to load your opportunities: $e");
+      },
+    );
+  }
+}
+
+// =============================================================================
+// Company Home View
+// =============================================================================
 class HomeCompanyScreen extends StatelessWidget {
   const HomeCompanyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const Color primaryBlue = Color(0xFF2D50ED);
-    const Color darkNavy = Color(0xFF06112D);
+    final controller = Get.put(CompanyHomeController());
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: const Text("لوحة تحكم الشركة", 
-          style: TextStyle(color: darkNavy, fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout, color: Colors.red), 
-            onPressed: () => FirebaseAuth.instance.signOut()
-          )
-        ],
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Get.to(() => const AddOpportunityScreen()),
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(30), // Pill Shape
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text("Add Opportunity", style: TextStyle(fontWeight: FontWeight.bold)),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("أهلاً بك،", style: TextStyle(fontSize: 18, color: Colors.grey)),
-            const Text("إدارة الفرص التدريبية", 
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: darkNavy)),
-            const SizedBox(height: 25),
-            
-            // زر إضافة فرصة جديدة
-            GestureDetector(
-              onTap: () => Navigator.pushNamed(context, '/add_opportunity'),
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: primaryBlue, borderRadius: BorderRadius.circular(20)),
-                child: const Row(
-                  children: [
-                    Icon(Icons.add_circle_outline, color: Colors.white, size: 30),
-                    SizedBox(width: 15),
-                    Text("نشر فرصة تدريبية جديدة", 
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                  ],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 24),
+              // Greeting Header
+              Text(
+                "Company Dashboard 🏢",
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onBackground,
                 ),
               ),
-            ),
-            const SizedBox(height: 30),
-            const Text("الفرص المنشورة حالياً", 
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 15),
-            
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance
-                    .collection('opportunities')
-                    .where('companyId', isEqualTo: FirebaseAuth.instance.currentUser?.uid)
-                    .snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
+              const SizedBox(height: 8),
+              Text(
+                "Manage your posted opportunities.",
+                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+              ),
+              const SizedBox(height: 32),
+
+              // Section Title
+              Text(
+                "My Opportunities",
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Opportunities List
+              Expanded(
+                child: Obx(() {
+                  if (controller.isLoading.value) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: theme.colorScheme.primary,
+                      ),
+                    );
                   }
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                    return const Center(child: Text("لا توجد فرص منشورة بعد"));
+
+                  if (controller.myOpportunities.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.inbox_outlined, size: 64, color: Colors.grey[400]),
+                          const SizedBox(height: 16),
+                          Text(
+                            "You haven't posted any opportunities yet.",
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    );
                   }
+
                   return ListView.builder(
-                    itemCount: snapshot.data!.docs.length,
+                    itemCount: controller.myOpportunities.length,
                     itemBuilder: (context, index) {
-                      var data = snapshot.data!.docs[index];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        child: ListTile(
-                          title: Text(data['title'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text("الموقع: ${data['location']}"),
-                          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                        ),
-                      );
+                      final opp = controller.myOpportunities[index];
+                      return _buildCompanyOpportunityCard(opp, theme);
                     },
                   );
-                },
+                }),
               ),
-            ),
-          ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompanyOpportunityCard(OpportunityModel opp, ThemeData theme) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withOpacity(0.08)),
+      ),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(opp.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(opp.location, style: TextStyle(color: Colors.grey[600])),
+        trailing: Switch(
+          value: true,
+          onChanged: (val) {
+            // TODO: Implement toggle active status
+          },
+          activeColor: theme.colorScheme.primary,
         ),
       ),
     );

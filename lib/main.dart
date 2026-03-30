@@ -1,16 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:edubridge/firebase_options.dart';
+import 'screens/auth/app_theme.dart';
+import 'screens/auth/welcome_screen.dart';
+import 'app_translations.dart'; 
+import 'screens/auth/login_view.dart';
+import 'screens/student/main_wrapper.dart';
+import 'screens/company/home_company_screen.dart';
+import 'screens/instructor/home_instructor_screen.dart';
+import 'controllers/settings_controller.dart';
 
-// استدعاء ملفات الشاشات
-import 'package:edubridge/screens/auth/welcome_screen.dart';
-import 'package:edubridge/screens/auth/signup_student_screen.dart';
-import 'package:edubridge/screens/auth/signup_company_screen.dart';
-import 'package:edubridge/screens/auth/login_screen.dart'; // 1. استدعاء ملف الدخول
+// 1. السطر الجديد المهم جداً لاستدعاء إعدادات الفايربيس
+import 'firebase_options.dart'; 
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  
+  // 2. التعديل السحري الذي سيحل مشكلة الشاشة البيضاء على الويب (Chrome)
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ); 
+
+  // Make the SettingsController available globally and permanently
+  Get.put(SettingsController(), permanent: true);
+
   runApp(const EduBridgeApp());
 }
 
@@ -19,32 +32,28 @@ class EduBridgeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return GetMaterialApp(
       title: 'EduBridge',
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Cairo', // تأكد من إضافة الخط في pubspec.yaml إذا أردت
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4FA8E5)),
-        scaffoldBackgroundColor: Colors.white,
-      ),
-      initialRoute: '/',
-      routes: {
-        // الشاشات الأساسية
-        '/': (context) => const WelcomeScreen(),
-        '/login': (context) => const LoginScreen(), // 2. مسار تسجيل الدخول
-        '/signup_student': (context) => const SignupStudentScreen(),
-        '/signup_company': (context) => const SignupCompanyScreen(),
+      debugShowCheckedModeBanner: false,
+      
+      // --- إعدادات اللغات الجديدة ---
+      translations: AppTranslations(), // الكلاس الذي يحتوي على الترجمات
+      locale: Get.deviceLocale, // أخذ لغة الجهاز كافتراضية
+      fallbackLocale: const Locale('en', 'US'), // لغة بديلة في حال حدث خطأ
+      // -----------------------------
 
-        // 3. مسارات مؤقتة للصفحات الرئيسية (سنقوم ببرمجتها لاحقاً)
-        // وضعتها هنا عشان لو سجلت دخول بنجاح ما يطفي التطبيق
-        '/home_student': (context) => const Scaffold(
-          body: Center(child: Text("أهلاً بك في صفحة الطالب")),
-        ),
-        '/home_company': (context) => const Scaffold(
-          body: Center(child: Text("أهلاً بك في صفحة الشركة")),
-        ),
-      },
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system, // الثيم الافتراضي
+      
+      initialRoute: '/welcome',
+      getPages: [
+        GetPage(name: '/welcome', page: () => const WelcomeScreen()),
+        GetPage(name: '/login', page: () => const LoginView()),
+        GetPage(name: '/home_student', page: () => const MainWrapper()),
+        GetPage(name: '/home_company', page: () => const HomeCompanyScreen()),
+        GetPage(name: '/home_instructor', page: () => const HomeInstructorScreen()),
+      ],
     );
   }
 }

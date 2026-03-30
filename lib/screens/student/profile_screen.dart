@@ -1,58 +1,317 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:get/get.dart';
+import '../../controllers/profile_controller.dart';
+import '../../models/student_model.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // جلب الـ UID الخاص بالمستخدم المسجل حالياً
-    final String? uid = FirebaseAuth.instance.currentUser?.uid;
+    final controller = Get.put(ProfileController());
+    final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("الملف الشخصي")),
-      body: StreamBuilder<DocumentSnapshot>(
-        // تحديد مكان البيانات في Firestore باستخدام الـ UID
-        stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
-        builder: (context, snapshot) {
-          // حالة الانتظار (تحميل البيانات)
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          
-          // في حال عدم وجود بيانات
-          if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(child: Text("لا توجد بيانات متاحة"));
-          }
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text('profile'.tr),
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+      ),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
+        }
 
-          // استخراج البيانات من الـ Snapshot
-          var userData = snapshot.data!.data() as Map<String, dynamic>;
+        final student = controller.currentStudent.value;
+        if (student == null) {
+          return const Center(child: Text("No profile data found."));
+        }
 
-          return Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                const CircleAvatar(radius: 50, child: Icon(Icons.person, size: 50)),
-                const SizedBox(height: 20),
-                // عرض الاسم الأول الذي سجلناه في صفحة SignupStudentScreen
-                _buildInfoTile("الاسم الأول", userData['firstName'] ?? 'غير متوفر'),
-                _buildInfoTile("اسم العائلة", userData['lastName'] ?? 'غير متوفر'),
-                _buildInfoTile("البريد الإلكتروني", userData['email'] ?? 'غير متوفر'),
-                _buildInfoTile("نوع الحساب", userData['role'] ?? 'غير متوفر'),
-              ],
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(theme, student),
+              const SizedBox(height: 24),
+              _buildActionButtons(theme, student),
+              const SizedBox(height: 24),
+              _buildStatsRow(theme, student),
+              const SizedBox(height: 24),
+              _buildAboutSection(theme, student),
+              const SizedBox(height: 24),
+              _buildContactSection(theme, student),
+              const SizedBox(height: 24),
+              _buildEducationSection(theme, student),
+              const SizedBox(height: 24),
+              _buildSkillsSection(theme, student),
+              const SizedBox(height: 24),
+              _buildProgressSection(theme, controller),
+              const SizedBox(height: 24),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme, StudentModel student) {
+    return Column(
+      children: [
+        Text(
+          student.fullName,
+          style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          student.major,
+          style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3)),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          student.university,
+          style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons(ThemeData theme, StudentModel student) {
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: () { /* TODO: Launch LinkedIn URL */ },
+            icon: const Icon(Icons.link, size: 20),
+            label: const Text("LinkedIn Profile"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2196F3),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
             ),
-          );
-        },
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: () { /* TODO: Launch CV URL */ },
+            icon: const Icon(Icons.description_outlined, size: 20),
+            label: const Text("CV Link"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2196F3),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsRow(ThemeData theme, StudentModel student) {
+    return Row(
+      children: [
+        _buildStatCard(theme, student.gpa.toStringAsFixed(2), "GPA"),
+        const SizedBox(width: 12),
+        _buildStatCard(theme, student.graduationYear, "Graduation"),
+        const SizedBox(width: 12),
+        _buildStatCard(theme, student.skills.length.toString(), "Skills"),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(ThemeData theme, String value, String label) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: theme.cardColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Text(value.isEmpty ? '-' : value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildInfoTile(String title, String value) {
-    return ListTile(
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-      subtitle: Text(value),
-      trailing: const Icon(Icons.edit_note),
+  Widget _buildSection(ThemeData theme, {required String title, required Widget child}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        child,
+      ],
+    );
+  }
+
+  Widget _buildAboutSection(ThemeData theme, StudentModel student) {
+    return _buildSection(
+      theme,
+      title: "About",
+      child: Text(student.about.isNotEmpty ? student.about : 'No about details provided.', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600], height: 1.5)),
+    );
+  }
+
+  Widget _buildContactSection(ThemeData theme, StudentModel student) {
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.email_outlined),
+            title: Text(student.email),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.phone_outlined),
+            title: Text(student.phone.isNotEmpty ? student.phone : 'Not provided'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEducationSection(ThemeData theme, StudentModel student) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2196F3).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.school_outlined, color: Color(0xFF2196F3)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(student.major, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text(student.university, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
+              ]),
+            )
+          ]),
+          const Divider(height: 24),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+            Row(children: [
+              const Icon(Icons.trending_up, color: Colors.grey, size: 16),
+              const SizedBox(width: 6),
+              Text("GPA: ${student.gpa}", style: theme.textTheme.bodySmall),
+            ]),
+            Row(children: [
+              const Icon(Icons.calendar_today_outlined, color: Colors.grey, size: 16),
+              const SizedBox(width: 6),
+              Text("Grad. ${student.graduationYear}", style: theme.textTheme.bodySmall),
+            ]),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkillsSection(ThemeData theme, StudentModel student) {
+    return _buildSection(
+      theme,
+      title: "Skills",
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: student.skills.isEmpty 
+          ? [const Text('No skills listed.')]
+          : student.skills.map((skill) => Chip(
+          label: Text(skill),
+          backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
+          labelStyle: const TextStyle(color: Color(0xFF2196F3), fontWeight: FontWeight.w600),
+          side: BorderSide.none,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        )).toList(),
+      ),
+    );
+  }
+
+  Widget _buildProgressSection(ThemeData theme, ProfileController controller) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("Profile Completeness", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Obx(() => Text("${controller.calculatedCompleteness.value}%", style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3), fontWeight: FontWeight.bold))),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Obx(() => LinearProgressIndicator(
+              value: controller.calculatedCompleteness.value / 100,
+              minHeight: 8,
+              backgroundColor: theme.dividerColor.withOpacity(0.1),
+              color: const Color(0xFF2196F3),
+            )),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            "Complete your profile to stand out to companies.",
+            style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -2,11 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FavoriteModel {
   final String id;
-  final String studentId;   // معرف الطالب
-  final String companyId;   // معرف الشركة المفضلة
-  final String companyName; // لسرعة العرض
-  final String companyLogo; // لعرض الشعار في قائمة المفضلات
-  final DateTime createdAt;
+  final String studentId;        // Student ID
+  final String companyId;        // Company ID
+  final String companyName;      // Company Name
+  final String companyLogo;      // Company Logo
+  final String opportunityId;    // Opportunity ID
+  final String opportunityTitle; // Opportunity Title
+  final DateTime createdAt;      // Creation Timestamp
 
   FavoriteModel({
     required this.id,
@@ -14,6 +16,8 @@ class FavoriteModel {
     required this.companyId,
     required this.companyName,
     required this.companyLogo,
+    required this.opportunityId,
+    required this.opportunityTitle,
     required this.createdAt,
   });
 
@@ -24,6 +28,8 @@ class FavoriteModel {
       companyId: data['companyId'] ?? '',
       companyName: data['companyName'] ?? '',
       companyLogo: data['companyLogo'] ?? '',
+      opportunityId: data['opportunityId'] ?? '',
+      opportunityTitle: data['opportunityTitle'] ?? '',
       createdAt: (data['createdAt'] as Timestamp).toDate(),
     );
   }
@@ -34,6 +40,8 @@ class FavoriteModel {
       'companyId': companyId,
       'companyName': companyName,
       'companyLogo': companyLogo,
+      'opportunityId': opportunityId,
+      'opportunityTitle': opportunityTitle,
       'createdAt': createdAt,
     };
   }

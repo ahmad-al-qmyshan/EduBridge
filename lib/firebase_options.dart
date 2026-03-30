@@ -41,48 +41,49 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDlQtOFek-BqM2dud4rZcRaOb4dFriloYI',
-    appId: '1:297929347935:web:74a6ef7316228d2f2f5cea',
-    messagingSenderId: '297929347935',
-    projectId: 'edubridge-64607',
-    authDomain: 'edubridge-64607.firebaseapp.com',
-    storageBucket: 'edubridge-64607.firebasestorage.app',
-    measurementId: 'G-R4B8QNEZEK',
+    apiKey: 'AIzaSyBNCEsmfau78r_TveKYLjUxY4PZ2-ridb8',
+    appId: '1:828381718375:web:9bba19f0934454435af1c2',
+    messagingSenderId: '828381718375',
+    projectId: 'edu-bridge-1',
+    authDomain: 'edu-bridge-1.firebaseapp.com',
+    storageBucket: 'edu-bridge-1.firebasestorage.app',
+    measurementId: 'G-Q83MDNE1B9',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC0b_p97tlAusNC2RasUGEqfM1LqYNRk3E',
-    appId: '1:297929347935:android:2f966002f5492f952f5cea',
-    messagingSenderId: '297929347935',
-    projectId: 'edubridge-64607',
-    storageBucket: 'edubridge-64607.firebasestorage.app',
+    apiKey: 'AIzaSyDnfA9g4ihM9nqRiIrIokpP6GWNj8bRgoM',
+    appId: '1:828381718375:android:6c75400ca60d57115af1c2',
+    messagingSenderId: '828381718375',
+    projectId: 'edu-bridge-1',
+    storageBucket: 'edu-bridge-1.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyAC1u1Dw6usoRWRYwnEnaWV-MeozFv00Fo',
-    appId: '1:297929347935:ios:ff03caf52dbbb2072f5cea',
-    messagingSenderId: '297929347935',
-    projectId: 'edubridge-64607',
-    storageBucket: 'edubridge-64607.firebasestorage.app',
+    apiKey: 'AIzaSyDQ0sFkkSriSiaLZRNnklJarrLVAqrTQKk',
+    appId: '1:828381718375:ios:66cc24db8763921a5af1c2',
+    messagingSenderId: '828381718375',
+    projectId: 'edu-bridge-1',
+    storageBucket: 'edu-bridge-1.firebasestorage.app',
     iosBundleId: 'com.example.edubridge',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAC1u1Dw6usoRWRYwnEnaWV-MeozFv00Fo',
-    appId: '1:297929347935:ios:ff03caf52dbbb2072f5cea',
-    messagingSenderId: '297929347935',
-    projectId: 'edubridge-64607',
-    storageBucket: 'edubridge-64607.firebasestorage.app',
+    apiKey: 'AIzaSyDQ0sFkkSriSiaLZRNnklJarrLVAqrTQKk',
+    appId: '1:828381718375:ios:66cc24db8763921a5af1c2',
+    messagingSenderId: '828381718375',
+    projectId: 'edu-bridge-1',
+    storageBucket: 'edu-bridge-1.firebasestorage.app',
     iosBundleId: 'com.example.edubridge',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDlQtOFek-BqM2dud4rZcRaOb4dFriloYI',
-    appId: '1:297929347935:web:4c2bd1df5781001f2f5cea',
-    messagingSenderId: '297929347935',
-    projectId: 'edubridge-64607',
-    authDomain: 'edubridge-64607.firebaseapp.com',
-    storageBucket: 'edubridge-64607.firebasestorage.app',
-    measurementId: 'G-CX5VQGF7NT',
+    apiKey: 'AIzaSyBNCEsmfau78r_TveKYLjUxY4PZ2-ridb8',
+    appId: '1:828381718375:web:36167b8e041a3b3d5af1c2',
+    messagingSenderId: '828381718375',
+    projectId: 'edu-bridge-1',
+    authDomain: 'edu-bridge-1.firebaseapp.com',
+    storageBucket: 'edu-bridge-1.firebasestorage.app',
+    measurementId: 'G-7KVQ2BF0BS',
   );
+
 }

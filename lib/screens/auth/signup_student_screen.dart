@@ -1,338 +1,266 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:get/get.dart';
 
-class SignupStudentScreen extends StatefulWidget {
-  const SignupStudentScreen({super.key});
+// =============================================================================
+// GetX Controller for Student Signup Logic
+// =============================================================================
+class SignupStudentController extends GetxController {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  @override
-  State<SignupStudentScreen> createState() => _SignupStudentScreenState();
-}
+  final formKey = GlobalKey<FormState>();
 
-class _SignupStudentScreenState extends State<SignupStudentScreen> {
-  final _formKey = GlobalKey<FormState>();
-  bool _isLoading = false;
+  // Text Controllers matching the exact requested schema
+  final firstNameController = TextEditingController();
+  final fatherNameController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final universityIdController = TextEditingController();
+  final majorController = TextEditingController();
+  final gpaController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
-  // Controllers
-  final TextEditingController _firstNameController = TextEditingController();
-  final TextEditingController _fatherNameController = TextEditingController();
-  final TextEditingController _lastNameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  // Reactive State Variables
+  final isLoading = false.obs;
+  final obscurePassword = true.obs;
 
-  String? selectedUniversity;
-  String? selectedGpaSystem;
+  void togglePasswordVisibility() {
+    obscurePassword.value = !obscurePassword.value;
+  }
 
-  final List<String> saudiUniversities = [
-    'جامعة الملك سعود',
-    'جامعة الإمام محمد بن سعود الإسلامية',
-    'جامعة الملك عبدالعزيز',
-    'جامعة أم القرى',
-    'جامعة الملك فهد للبترول والمعادن',
-    'جامعة الملك فيصل',
-    'جامعة الملك خالد',
-    'جامعة القصيم',
-    'جامعة طيبة',
-    'جامعة الطائف',
-    'جامعة حائل',
-    'جامعة جازان',
-    'جامعة الجوف',
-    'جامعة الباحة',
-    'جامعة تبوك',
-    'جامعة نجران',
-    'جامعة الحدود الشمالية',
-    'جامعة الأميرة نورة بنت عبدالرحمن',
-    'الجامعة السعودية الإلكترونية',
-  ];
-
-  // دالة التسجيل
-  Future<void> _registerStudent() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _isLoading = true);
+  Future<void> registerStudent() async {
+    if (!formKey.currentState!.validate()) return;
+    
+    isLoading.value = true;
 
     try {
-      // 1. إنشاء الحساب
-      UserCredential userCred = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-            email: _emailController.text.trim(),
-            password: _passwordController.text.trim(),
-          );
+      // 1. Authenticate user
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
 
-      // 2. حفظ البيانات في Firestore
-      await FirebaseFirestore.instance
-          .collection('students')
-          .doc(userCred.user!.uid)
-          .set({
-            'uid': userCred.user!.uid,
-            'firstName': _firstNameController.text.trim(),
-            'fatherName': _fatherNameController.text.trim(),
-            'lastName': _lastNameController.text.trim(),
-            'email': _emailController.text.trim(),
-            'phone': _phoneController.text.trim(),
-            'university': selectedUniversity,
-            'gpaSystem': selectedGpaSystem,
-            'gpa': double.parse(_gpaController.text.trim()),
-            'role': 'student', // لتمييز نوع الحساب
-            'createdAt': FieldValue.serverTimestamp(),
-          });
+      final String uid = userCredential.user!.uid;
 
-      // 3. تسجيل الخروج فوراً لضمان الأمان
-      await FirebaseAuth.instance.signOut();
+      // 2. Save data matching the StudentModel schema to the 'StudentModel' collection
+      await _firestore.collection('StudentModel').doc(uid).set({
+        // Fields from StudentModel
+        'id': uid,
+        'firstName': firstNameController.text.trim(),
+        'fatherName': fatherNameController.text.trim(),
+        'lastName': lastNameController.text.trim(),
+        'university': universityIdController.text.trim(),
+        'major': majorController.text.trim(),
+        'gpa': double.tryParse(gpaController.text.trim()) ?? 0.0,
+        'phone': phoneController.text.trim(),
+        'email': emailController.text.trim(),
+        'isProfileComplete': false,
+        'isAvailable': true,
+        'cvUrl': '', // Default empty string
+      });
 
-      if (mounted) {
-        // إظهار رسالة نجاح
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("تم إنشاء الحساب بنجاح! يرجى تسجيل الدخول."),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
-        );
+      // 3. Success Feedback & Routing
+      Get.snackbar(
+        "Success",
+        "Account created successfully!".tr,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      
+      Get.offAllNamed('/home_student'); 
 
-        // التوجيه لصفحة الدخول
-        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-      }
     } on FirebaseAuthException catch (e) {
-      String msg = "حدث خطأ";
-      if (e.code == 'email-already-in-use')
-        msg = "البريد الإلكتروني مسجل مسبقاً";
-      if (e.code == 'weak-password') msg = "كلمة المرور ضعيفة";
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
+      Get.snackbar(
+        "Registration Failed".tr,
+        e.message ?? "An error occurred".tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("حدث خطأ: $e"), backgroundColor: Colors.red),
+      Get.snackbar(
+        "Error".tr,
+        e.toString(),
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      isLoading.value = false;
     }
   }
 
-  InputDecoration _uiKitDecoration(String label, IconData icon) {
+  @override
+  void onClose() {
+    firstNameController.dispose();
+    fatherNameController.dispose();
+    lastNameController.dispose();
+    universityIdController.dispose();
+    majorController.dispose();
+    gpaController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    super.onClose();
+  }
+}
+
+// =============================================================================
+// GetX View for Student Signup UI
+// =============================================================================
+class SignupStudentScreen extends StatelessWidget {
+  const SignupStudentScreen({super.key});
+
+  // Centralized InputDecoration to enforce uniform styling for fields
+  InputDecoration _inputDecoration(String label, IconData icon, ThemeData theme) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-      prefixIcon: Icon(icon, color: const Color(0xFF4FA8E5), size: 20),
+      prefixIcon: Icon(icon, color: theme.colorScheme.primary),
       filled: true,
-      fillColor: Colors.white,
-      enabledBorder: OutlineInputBorder(
+      fillColor: theme.brightness == Brightness.light ? const Color(0xFFF5F5F5) : const Color(0xFF2A2A2A),
+      border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF4FA8E5)),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: BorderSide.none,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SignupStudentController());
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF4FA8E5)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text('student_registration'.tr),
+        centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              const Text(
-                "حساب طالب جديد",
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF4FA8E5),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          child: Form(
+            key: controller.formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // First Name
+                TextFormField(
+                  controller: controller.firstNameController,
+                  decoration: _inputDecoration('first_name'.tr, Icons.person_outline, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
                 ),
-              ),
-              const SizedBox(height: 25),
+                const SizedBox(height: 16),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildField(
-                      "الاسم الأول",
-                      Icons.person,
-                      _firstNameController,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildField(
-                      "الأب",
-                      Icons.person,
-                      _fatherNameController,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _buildField(
-                      "العائلة",
-                      Icons.people,
-                      _lastNameController,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
-
-              _buildField(
-                "البريد الإلكتروني",
-                Icons.email_outlined,
-                _emailController,
-              ),
-              const SizedBox(height: 15),
-
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                decoration: _uiKitDecoration(
-                  "رقم الجوال (05xxxxxxxx)",
-                  Icons.phone_android,
+                // Father's Name
+                TextFormField(
+                  controller: controller.fatherNameController,
+                  decoration: _inputDecoration('father_name'.tr, Icons.person_outline, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
                 ),
-                validator: (val) =>
-                    (val != null && val.startsWith('05') && val.length == 10)
-                    ? null
-                    : 'رقم غير صحيح',
-              ),
-              const SizedBox(height: 15),
+                const SizedBox(height: 16),
 
-              DropdownButtonFormField<String>(
-                decoration: _uiKitDecoration("الجامعة", Icons.school_outlined),
-                dropdownColor: Colors.white,
-                items: saudiUniversities
-                    .map(
-                      (u) => DropdownMenuItem(
-                        value: u,
-                        child: Text(u, style: const TextStyle(fontSize: 12)),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (val) => setState(() => selectedUniversity = val),
-                validator: (val) => val == null ? 'مطلوب' : null,
-              ),
-              const SizedBox(height: 15),
+                // Last Name
+                TextFormField(
+                  controller: controller.lastNameController,
+                  decoration: _inputDecoration('last_name'.tr, Icons.person_outline, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                ),
+                const SizedBox(height: 16),
 
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: DropdownButtonFormField<String>(
-                      decoration: _uiKitDecoration("النظام", Icons.straighten),
-                      dropdownColor: Colors.white,
-                      items: ['4', '5', '100']
-                          .map(
-                            (s) => DropdownMenuItem(value: s, child: Text(s)),
-                          )
-                          .toList(),
-                      onChanged: (val) =>
-                          setState(() => selectedGpaSystem = val),
-                      validator: (val) => val == null ? '!' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 3,
-                    child: TextFormField(
-                      controller: _gpaController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: _uiKitDecoration("المعدل", Icons.grade),
-                      validator: (val) => (val!.isEmpty) ? 'مطلوب' : null,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
+                // University ID
+                TextFormField(
+                  controller: controller.universityIdController,
+                  decoration: _inputDecoration('university_id'.tr, Icons.badge_outlined, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                ),
+                const SizedBox(height: 16),
 
-              _buildField(
-                "كلمة المرور",
-                Icons.lock_outline,
-                _passwordController,
-                isPassword: true,
-                validator: (val) => val!.length < 6 ? 'قصيرة جداً' : null,
-              ),
-              const SizedBox(height: 15),
-              _buildField(
-                "تأكيد كلمة المرور",
-                Icons.lock_reset,
-                _confirmPasswordController,
-                isPassword: true,
-                validator: (val) =>
-                    val != _passwordController.text ? 'غير متطابقة' : null,
-              ),
-
-              const SizedBox(height: 40),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _registerStudent,
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("إنشاء الحساب"),
-              ),
-
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    "لديك حساب بالفعل؟ ",
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, '/login'),
-                    child: const Text(
-                      "تسجيل الدخول",
-                      style: TextStyle(
-                        color: Color(0xFF4FA8E5),
-                        fontWeight: FontWeight.bold,
+                // Major & GPA Row
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: TextFormField(
+                        controller: controller.majorController,
+                        decoration: _inputDecoration('major'.tr, Icons.book_outlined, theme),
+                        validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
                       ),
                     ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 1,
+                      child: TextFormField(
+                        controller: controller.gpaController,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: _inputDecoration('gpa'.tr, Icons.grade_outlined, theme),
+                        validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Phone Number
+                TextFormField(
+                  controller: controller.phoneController,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: _inputDecoration('phone_number'.tr, Icons.phone_outlined, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                ),
+                const SizedBox(height: 16),
+
+                // Email
+                TextFormField(
+                  controller: controller.emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: _inputDecoration('email'.tr, Icons.email_outlined, theme),
+                  validator: (v) => (v == null || !v.contains('@')) ? 'invalid_email'.tr : null,
+                ),
+                const SizedBox(height: 16),
+
+                // Password
+                Obx(() => TextFormField(
+                  controller: controller.passwordController,
+                  obscureText: controller.obscurePassword.value,
+                  decoration: _inputDecoration('password'.tr, Icons.lock_outline, theme).copyWith(
+                    suffixIcon: IconButton(
+                      icon: Icon(controller.obscurePassword.value ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                      onPressed: controller.togglePasswordVisibility,
+                    ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-            ],
+                  validator: (v) => (v == null || v.length < 6) ? 'password_too_short'.tr : null,
+                )),
+                const SizedBox(height: 32),
+
+                // Primary Submit Button
+                Obx(() => ElevatedButton(
+                  onPressed: controller.isLoading.value ? null : controller.registerStudent,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 24, width: 24,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        )
+                      : Text('create_account'.tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                )),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildField(
-    String label,
-    IconData icon,
-    TextEditingController controller, {
-    bool isPassword = false,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword,
-      decoration: _uiKitDecoration(label, icon),
-      validator: validator ?? (val) => val!.isEmpty ? 'مطلوب' : null,
     );
   }
 }

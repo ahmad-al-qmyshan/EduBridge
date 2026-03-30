@@ -1,249 +1,217 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-class SignupCompanyScreen extends StatefulWidget {
-  const SignupCompanyScreen({super.key});
+// =============================================================================
+// GetX Controller for Company Signup Logic
+// =============================================================================
+class SignupCompanyController extends GetxController {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  @override
-  State<SignupCompanyScreen> createState() => _SignupCompanyScreenState();
-}
+  final formKey = GlobalKey<FormState>();
 
-class _SignupCompanyScreenState extends State<SignupCompanyScreen> {
-  final _formKey = GlobalKey<FormState>();
-  bool _isLoading = false;
+  final nameController = TextEditingController();
+  final registrationNumberController = TextEditingController();
+  final cityController = TextEditingController();
+  final sectorController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _crController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _cityController = TextEditingController();
-  final TextEditingController _websiteController = TextEditingController();
-  final TextEditingController _mapsController = TextEditingController();
-  final TextEditingController _descController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  final isLoading = false.obs;
+  final obscurePassword = true.obs;
 
-  String? selectedSector;
+  void togglePasswordVisibility() {
+    obscurePassword.value = !obscurePassword.value;
+  }
 
-  final List<String> businessSectors = [
-    'تقنية المعلومات والبرمجيات',
-    'الهندسة والإنشاءات',
-    'المالية والمحاسبة',
-    'التسويق والإعلان',
-    'التعليم والتدريب',
-    'الرعاية الصحية',
-    'التصنيع',
-    'أخرى',
-  ];
-
-  // دالة تسجيل الشركة
-  Future<void> _registerCompany() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _isLoading = true);
+  Future<void> registerCompany() async {
+    if (!formKey.currentState!.validate()) return;
+    
+    isLoading.value = true;
 
     try {
-      // 1. إنشاء الحساب
-      UserCredential userCred = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-            email: _emailController.text.trim(),
-            password: _passwordController.text.trim(),
-          );
+      // 1. Authenticate
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
 
-      // 2. حفظ البيانات
-      await FirebaseFirestore.instance
-          .collection('companies')
-          .doc(userCred.user!.uid)
-          .set({
-            'uid': userCred.user!.uid,
-            'name': _nameController.text.trim(),
-            'registrationNumber': _crController.text.trim(),
-            'city': _cityController.text.trim(),
-            'email': _emailController.text.trim(),
-            'sector': selectedSector,
-            'website': _websiteController.text.trim(),
-            'googleMaps': _mapsController.text.trim(),
-            'description': _descController.text.trim(),
-            'role': 'company', // لتمييز نوع الحساب
-            'createdAt': FieldValue.serverTimestamp(),
-          });
+      final String uid = userCredential.user!.uid;
 
-      // 3. تسجيل الخروج
-      await FirebaseAuth.instance.signOut();
+      // 2. Save strictly matching the CompanyModel schema
+      await _firestore.collection('Companies').doc(uid).set({
+        'id': uid,
+        'registrationNumber': registrationNumberController.text.trim(),
+        'name': nameController.text.trim(),
+        'city': cityController.text.trim(),
+        'email': emailController.text.trim(),
+        'sector': sectorController.text.trim(),
+        'googleMapsUrl': '', // Default empty string
+      });
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("تم تسجيل المنشأة بنجاح! يرجى تسجيل الدخول."),
-            backgroundColor: Colors.green,
-            duration: Duration(seconds: 3),
-          ),
-        );
-        Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
-      }
+      // 3. Success Routing
+      Get.snackbar(
+        "Success",
+        "Company account created successfully!",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      Get.offAllNamed('/home_company'); 
+
     } on FirebaseAuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message ?? "حدث خطأ"),
-          backgroundColor: Colors.red,
-        ),
+      Get.snackbar(
+        "Registration Failed",
+        e.message ?? "An error occurred during registration.",
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        e.toString(),
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      isLoading.value = false;
     }
   }
 
-  InputDecoration _uiKitDecoration(String label, IconData icon) {
+  @override
+  void onClose() {
+    nameController.dispose();
+    registrationNumberController.dispose();
+    cityController.dispose();
+    sectorController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    super.onClose();
+  }
+}
+
+// =============================================================================
+// GetX View for Company Signup UI
+// =============================================================================
+class SignupCompanyScreen extends StatelessWidget {
+  const SignupCompanyScreen({super.key});
+
+  InputDecoration _inputDecoration(String label, IconData icon, ThemeData theme) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-      prefixIcon: Icon(icon, color: const Color(0xFF4FA8E5), size: 20),
+      prefixIcon: Icon(icon, color: theme.colorScheme.primary),
       filled: true,
-      fillColor: Colors.white,
-      enabledBorder: OutlineInputBorder(
+      fillColor: theme.brightness == Brightness.light ? const Color(0xFFF5F5F5) : const Color(0xFF2A2A2A),
+      border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF4FA8E5)),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.redAccent),
+        borderSide: BorderSide.none,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(SignupCompanyController());
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          "حساب منشأة جديد",
-          style: TextStyle(color: Colors.black, fontSize: 18),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF4FA8E5)),
-          onPressed: () => Navigator.pop(context),
-        ),
+        title: Text('company_registration'.tr),
+        centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              _buildField("اسم المنشأة", Icons.business, _nameController),
-              const SizedBox(height: 15),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: _buildField(
-                      "السجل التجاري",
-                      Icons.verified_user,
-                      _crController,
-                      isNumber: true,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: _buildField(
-                      "المدينة",
-                      Icons.location_city,
-                      _cityController,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 15),
-              DropdownButtonFormField<String>(
-                decoration: _uiKitDecoration("القطاع", Icons.category),
-                dropdownColor: Colors.white,
-                items: businessSectors
-                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                    .toList(),
-                onChanged: (val) => setState(() => selectedSector = val),
-              ),
-              const SizedBox(height: 15),
-              _buildField(
-                "البريد الإلكتروني",
-                Icons.email_outlined,
-                _emailController,
-              ),
-              const SizedBox(height: 15),
-              _buildField(
-                "كلمة المرور",
-                Icons.lock_outline,
-                _passwordController,
-                isPassword: true,
-              ),
-              const SizedBox(height: 15),
-              _buildField(
-                "تأكيد كلمة المرور",
-                Icons.lock_reset,
-                _confirmPasswordController,
-                isPassword: true,
-                validator: (val) =>
-                    val != _passwordController.text ? 'غير متطابقة' : null,
-              ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          child: Form(
+            key: controller.formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Company Name
+                TextFormField(
+                  controller: controller.nameController,
+                  decoration: _inputDecoration('company_name'.tr, Icons.business_outlined, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                ),
+                const SizedBox(height: 16),
 
-              const SizedBox(height: 40),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _registerCompany,
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text("إنشاء حساب منشأة"),
-              ),
+                // Registration Number
+                TextFormField(
+                  controller: controller.registrationNumberController,
+                  keyboardType: TextInputType.number,
+                  decoration: _inputDecoration('registration_number'.tr, Icons.numbers_outlined, theme),
+                  validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                ),
+                const SizedBox(height: 16),
 
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    "لديك حساب بالفعل؟ ",
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, '/login'),
-                    child: const Text(
-                      "تسجيل الدخول",
-                      style: TextStyle(
-                        color: Color(0xFF4FA8E5),
-                        fontWeight: FontWeight.bold,
+                // City & Sector Row
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: controller.cityController,
+                        decoration: _inputDecoration('city'.tr, Icons.location_city_outlined, theme),
+                        validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
                       ),
                     ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: controller.sectorController,
+                        decoration: _inputDecoration('sector'.tr, Icons.category_outlined, theme),
+                        validator: (v) => v!.isEmpty ? 'required_field'.tr : null,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Email
+                TextFormField(
+                  controller: controller.emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: _inputDecoration('email'.tr, Icons.email_outlined, theme),
+                  validator: (v) => (v == null || !v.contains('@')) ? 'invalid_email'.tr : null,
+                ),
+                const SizedBox(height: 16),
+
+                // Password
+                Obx(() => TextFormField(
+                  controller: controller.passwordController,
+                  obscureText: controller.obscurePassword.value,
+                  decoration: _inputDecoration('password'.tr, Icons.lock_outline, theme).copyWith(
+                    suffixIcon: IconButton(
+                      icon: Icon(controller.obscurePassword.value ? Icons.visibility_off : Icons.visibility),
+                      onPressed: controller.togglePasswordVisibility,
+                    ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 20),
-            ],
+                  validator: (v) => (v == null || v.length < 6) ? 'password_too_short'.tr : null,
+                )),
+                const SizedBox(height: 32),
+
+                // Submit Button
+                Obx(() => ElevatedButton(
+                  onPressed: controller.isLoading.value ? null : controller.registerCompany,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 24, width: 24,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        )
+                      : Text('create_company_account'.tr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                )),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildField(
-    String label,
-    IconData icon,
-    TextEditingController controller, {
-    bool isPassword = false,
-    bool isNumber = false,
-    String? Function(String?)? validator,
-  }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword,
-      keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-      decoration: _uiKitDecoration(label, icon),
-      validator: validator ?? (val) => val!.isEmpty ? 'مطلوب' : null,
     );
   }
 }

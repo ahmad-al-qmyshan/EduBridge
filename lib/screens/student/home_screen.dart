@@ -1,90 +1,284 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:edubridge/screens/student/main_wrapper.dart';
 import 'package:flutter/material.dart';
-import 'theme_manager.dart';
-import 'profile_screen.dart' hide ThemeManager;
-import 'opportunities_screen.dart';
+import 'package:get/get.dart';
+import 'package:edubridge/models/opportunity_model.dart';
+import 'package:edubridge/models/student_model.dart';
+import 'package:edubridge/controllers/settings_controller.dart';
+import 'package:edubridge/controllers/applications_controller.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+// =============================================================================
+// GetX Controller for Student Home
+// =============================================================================
+class StudentHomeController extends GetxController {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Data holders
+  final student = Rxn<StudentModel>();
+  final opportunities = <OpportunityModel>[].obs;
+
+  // UI State
+  final isLoading = true.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchAllData();
+  }
+
+  Future<void> fetchAllData() async {
+    isLoading.value = true;
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      isLoading.value = false;
+      // Optionally, sign out user if UID is missing
+      return;
+    }
+
+    // Fetch all data concurrently for a faster load time
+    await Future.wait([
+      _fetchStudentData(uid),
+    ]);
+
+    // Keep opportunities as a stream for real-time updates
+    _streamRecentOpportunities();
+
+    isLoading.value = false;
+  }
+
+  Future<void> _fetchStudentData(String uid) async {
+    try {
+      final doc = await _firestore.collection('StudentModel').doc(uid).get();
+      if (doc.exists) {
+        student.value = StudentModel.fromMap(doc.data()!, doc.id);
+      }
+    } catch (e) {
+      // Handle error silently or with a non-blocking notification
+      debugPrint("Error fetching student data: $e");
+    }
+  }
+
+  void _streamRecentOpportunities() {
+    _firestore
+        .collection('Opportunities')
+        .where('isActive', isEqualTo: true)
+        .orderBy('createdAt', descending: true)
+        .limit(5)
+        .snapshots()
+        .listen(
+      (snapshot) {
+        opportunities.value = snapshot.docs
+            .map((doc) => OpportunityModel.fromMap(doc.data(), doc.id))
+            .toList();
+      },
+      onError: (e) {
+        Get.snackbar("Error".tr, "Failed to load opportunities: $e");
+      },
+    );
+  }
+
+
+  void logout() async {
+    await _auth.signOut();
+    Get.offAllNamed('/welcome');
+  }
+}
+
+// =============================================================================
+// Student Home View
+// =============================================================================
+class StudentHomeScreen extends StatelessWidget {
+  const StudentHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    Color textColor = ThemeManager.isDarkMode ? Colors.white : Colors.black87;
-    Color cardColor = ThemeManager.isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
+    final controller = Get.put(StudentHomeController());
+    final settingsController = Get.find<SettingsController>();
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.transparent, // تعتمد على خلفية المحرك
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+        child: Obx(() {
+          if (controller.isLoading.value) {
+            return Center(child: CircularProgressIndicator(color: theme.colorScheme.primary));
+          }
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start, 
+                children: [
+                  _buildHeader(theme, controller, settingsController),
+                  const SizedBox(height: 24),
+                  
+                  _buildStatusCards(theme, controller),
+                  const SizedBox(height: 32),
+                  _buildFeaturedOpportunities(theme, controller),
+                ],
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildHeader(ThemeData theme, StudentHomeController controller, SettingsController settingsController) {
+    final studentName = controller.student.value?.firstName ?? 'Student';
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Flexible(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text("أهلاً بك مجدداً،", style: TextStyle(color: Colors.grey, fontSize: 14)),
-                      Text("أحمد عبود", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: textColor)),
-                    ],
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ProfileScreen())),
-                    child: const CircleAvatar(radius: 25, backgroundColor: Color(0xFF00B894), child: Icon(Icons.person, color: Colors.white)),
-                  ),
-                ],
+              Text(
+                'welcome_back'.tr,
+                style: theme.textTheme.titleMedium?.copyWith(color: Colors.grey),
               ),
-              const SizedBox(height: 30),
-              // الإحصائيات
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildStatCard("المقدمة", "5", Icons.business_center_outlined, Colors.blue, cardColor, textColor),
-                  _buildStatCard("قيد المراجعة", "2", Icons.history_toggle_off, Colors.orange, cardColor, textColor),
-                  _buildStatCard("المقبولة", "1", Icons.check_circle_outline, const Color(0xFF00B894), cardColor, textColor),
-                ],
+              Text(
+                studentName,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onBackground,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 35),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("فرص مميزة لك", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
-                  TextButton(
-                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const OpportunitiesScreen())),
-                    child: const Text("See All", style: TextStyle(color: Color(0xFF00B894))),
-                  ),
-                ],
-              ),
-              _buildJobCard("Software Engineering Intern", "Saudi Aramco", "6,000 SAR", cardColor, textColor),
-              _buildJobCard("Data Science Co-op Program", "NEOM", "8,500 SAR", cardColor, textColor),
             ],
           ),
         ),
-      ),
+        const SizedBox(width: 16),
+        Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.language_outlined),
+              onPressed: settingsController.toggleLocale,
+            ),
+            Obx(() => IconButton(
+                  icon: Icon(
+                    // Use the reactive variable from the controller
+                    settingsController.isDarkMode.value
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                  ),
+                  onPressed: settingsController.toggleTheme,
+                )),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _buildStatCard(String title, String count, IconData icon, Color color, Color cardColor, Color textColor) {
-    return Container(
-      width: 100, padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(20)),
-      child: Column(children: [Icon(icon, color: color, size: 30), const SizedBox(height: 10), Text(count, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)), Text(title, style: const TextStyle(color: Colors.grey, fontSize: 11), textAlign: TextAlign.center)]),
+  Widget _buildStatusCards(ThemeData theme, StudentHomeController controller) {
+    final appsController = Get.put(ApplicationsController()); // Inject the controller managing your lists
+    
+    return Row(
+      children: [
+        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.file_copy_outlined, count: appsController.allCount.toString(), label: 'applied'.tr, color: Colors.orange))),
+        const SizedBox(width: 16),
+        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.hourglass_top_outlined, count: appsController.inReviewCount.toString(), label: 'in_review'.tr, color: theme.colorScheme.primary))),
+        const SizedBox(width: 16),
+        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.check_circle_outline, count: appsController.acceptedCount.toString(), label: 'accepted'.tr, color: Colors.green))),
+      ],
     );
   }
 
-  Widget _buildJobCard(String title, String company, String salary, Color cardColor, Color textColor) {
+  Widget _buildStatusCard(ThemeData theme, {required IconData icon, required String count, required String label, required Color color}) {
     return Container(
-      margin: const EdgeInsets.only(top: 15), padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(20)),
-      child: Row(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.business, color: Color(0xFF00B894), size: 30),
-          const SizedBox(width: 15),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: TextStyle(fontWeight: FontWeight.bold, color: textColor)), Text(company, style: const TextStyle(color: Colors.grey))])),
-          Text(salary, style: const TextStyle(color: Color(0xFF00B894), fontWeight: FontWeight.bold)),
+          Icon(icon, color: color, size: 28),
+          const SizedBox(height: 8),
+          Text(count, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.onBackground)),
+          Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600])),
         ],
       ),
+    );
+  }
+
+  Widget _buildFeaturedOpportunities(ThemeData theme, StudentHomeController controller) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('featured_opportunities'.tr, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            TextButton(onPressed: () => Get.find<MainWrapperController>().changePage(1), child: Text('see_all'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold))),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Obx(() {
+          if (controller.opportunities.isEmpty) {
+            return Center(child: Text('no_opportunities'.tr));
+          }
+          return ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: controller.opportunities.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 16),
+            itemBuilder: (context, index) => _buildOpportunityCard(theme, controller.opportunities[index]),
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildOpportunityCard(ThemeData theme, OpportunityModel opp) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: theme.cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.dividerColor.withOpacity(0.1))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const CircleAvatar(radius: 24, backgroundColor: Color(0xFFF5F5F5), child: Icon(Icons.business, color: Colors.grey)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(opp.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+              Text("Company Name", style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)), // Placeholder
+            ])),
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            Icon(Icons.location_on_outlined, color: Colors.grey, size: 16),
+            const SizedBox(width: 4),
+            Text(opp.location, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+            const SizedBox(width: 16),
+            Icon(Icons.timer_outlined, color: Colors.grey, size: 16),
+            const SizedBox(width: 4),
+            Text("3 Months", style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)), // Placeholder
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            _buildChip(theme, "Internship", theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            _buildChip(theme, "Stipend", Colors.green),
+          ]),
+          const Divider(height: 32),
+          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+            TextButton(onPressed: () {}, child: Row(children: [
+              Text('view_details'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+              const SizedBox(width: 4),
+              Icon(Icons.arrow_forward, color: theme.colorScheme.primary, size: 16),
+            ]))
+          ])
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChip(ThemeData theme, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+      child: Text(label, style: theme.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.bold)),
     );
   }
 }
