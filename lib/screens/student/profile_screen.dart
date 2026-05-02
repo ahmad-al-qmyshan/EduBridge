@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/profile_controller.dart';
 import '../../models/student_model.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -17,6 +18,15 @@ class ProfileScreen extends StatelessWidget {
         title: Text('profile'.tr),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () {
+              controller.initEditData();
+              Get.to(() => const EditProfileScreen());
+            },
+          ),
+        ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -35,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               _buildHeader(theme, student),
               const SizedBox(height: 24),
-              _buildActionButtons(theme, student),
+              _buildActionButtons(theme, student, controller),
               const SizedBox(height: 24),
               _buildStatsRow(theme, student),
               const SizedBox(height: 24),
@@ -49,6 +59,16 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
               _buildProgressSection(theme, controller),
               const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: controller.logout,
+                icon: const Icon(Icons.logout, color: Colors.redAccent),
+                label: const Text("Logout", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.redAccent),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  minimumSize: const Size.fromHeight(50),
+                ),
+              ),
             ],
           ),
         );
@@ -78,12 +98,12 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons(ThemeData theme, StudentModel student) {
+  Widget _buildActionButtons(ThemeData theme, StudentModel student, ProfileController controller) {
     return Row(
       children: [
         Expanded(
           child: ElevatedButton.icon(
-            onPressed: () { /* TODO: Launch LinkedIn URL */ },
+            onPressed: () => controller.launchProfileUrl(student.linkedInUrl, "LinkedIn Profile"),
             icon: const Icon(Icons.link, size: 20),
             label: const Text("LinkedIn Profile"),
             style: ElevatedButton.styleFrom(
@@ -96,7 +116,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: ElevatedButton.icon(
-            onPressed: () { /* TODO: Launch CV URL */ },
+            onPressed: () => controller.launchProfileUrl(student.cvUrl, "CV Link"),
             icon: const Icon(Icons.description_outlined, size: 20),
             label: const Text("CV Link"),
             style: ElevatedButton.styleFrom(
@@ -111,13 +131,14 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildStatsRow(ThemeData theme, StudentModel student) {
+    String statusText = student.isAvailable ? 'Looking for training' : 'Currently training';
     return Row(
       children: [
         _buildStatCard(theme, student.gpa.toStringAsFixed(2), "GPA"),
         const SizedBox(width: 12),
-        _buildStatCard(theme, student.graduationYear, "Graduation"),
+        _buildStatCard(theme, student.universityName, "University"),
         const SizedBox(width: 12),
-        _buildStatCard(theme, student.skills.length.toString(), "Skills"),
+        _buildStatCard(theme, statusText, "Status"),
       ],
     );
   }
@@ -125,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildStatCard(ThemeData theme, String value, String label) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: theme.cardColor,
           borderRadius: BorderRadius.circular(12),
@@ -140,9 +161,15 @@ class ProfileScreen extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Text(value.isEmpty ? '-' : value, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value.isEmpty ? '-' : value, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+            ),
             const SizedBox(height: 4),
-            Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
+            ),
           ],
         ),
       ),

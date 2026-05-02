@@ -62,8 +62,7 @@ class OpportunitiesScreen extends StatelessWidget {
                   final opportunity = controller.filteredOpportunities[index];
                   return InkWell(
                     onTap: () => Get.to(
-                          () => OpportunityDetailsScreen(),
-                          arguments: opportunity,
+                          () => OpportunityDetailsScreen(opportunity: opportunity),
                         ),
                     child: _buildOpportunityCard(theme, opportunity),
                   );

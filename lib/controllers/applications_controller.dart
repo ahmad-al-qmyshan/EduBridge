@@ -5,33 +5,46 @@ import 'package:get/get.dart';
 import 'package:edubridge/models/application_model.dart';
 
 class ApplicationsController extends GetxController {
-  // Reactive variable to track the currently selected tab index
-  final selectedTabIndex = 0.obs;
+  // Reactive variable to track the currently selected filter
+  final RxString selectedFilter = 'All'.obs;
 
   // Dummy data list for now (connect to Firestore later)
   final allApplications = <ApplicationModel>[].obs;
-
-  // Reactive list specifically for pending applications
-  var pendingApplications = <ApplicationModel>[].obs;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // Tab change method
-  void changeTab(int index) {
-    selectedTabIndex.value = index;
+  void changeFilter(String filter) {
+    selectedFilter.value = filter;
   }
 
   // Computed getters to display counts on the chips
   int get allCount => allApplications.length;
-  int get submittedCount => allApplications.where((a) => a.status == 'مقدم' || a.status == 'Submitted').length;
-  int get inReviewCount => allApplications.where((a) => a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending').length;
+  int get inReviewCount => allApplications.where((a) => a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted').length;
   int get acceptedCount => allApplications.where((a) => a.status == 'مقبول' || a.status == 'Accepted').length;
   int get rejectedCount => allApplications.where((a) => a.status == 'مرفوض' || a.status == 'Rejected').length;
+
+  // Reactive getter to filter applications based on selectedFilter
+  List<ApplicationModel> get filteredApplications {
+    if (selectedFilter.value == 'In Review') {
+      return allApplications.where((a) => a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted').toList();
+    } else if (selectedFilter.value == 'Accepted') {
+      return allApplications.where((a) => a.status == 'مقبول' || a.status == 'Accepted').toList();
+    } else if (selectedFilter.value == 'Rejected') {
+      return allApplications.where((a) => a.status == 'مرفوض' || a.status == 'Rejected').toList();
+    }
+    return allApplications;
+  }
 
   @override
   void onInit() {
     super.onInit();
+    // If a specific status filter was passed during navigation, pre-select it
+    if (Get.arguments != null && Get.arguments is String) {
+      selectedFilter.value = Get.arguments as String;
+    }
+
     fetchApplications();
   }
 
@@ -55,7 +68,6 @@ class ApplicationsController extends GetxController {
       
       // Assign to reactive lists for instant global UI updates
       allApplications.assignAll(apps);
-      pendingApplications.assignAll(apps.where((a) => a.status == 'Pending' || a.status == 'قيد المراجعة' || a.status == 'In Review').toList());
 
     } catch (e) {
       // Note: If the error says "Missing or insufficient permissions", please check your Firestore Security Rules.
@@ -144,7 +156,6 @@ class ApplicationsController extends GetxController {
         studentName: studentName,
         opportunityTitle: opportunityTitle,
       );
-      pendingApplications.insert(0, newApplication);
       allApplications.insert(0, newApplication); // To update counters
 
       // 5. Success Snackbar with UI Kit's Primary Accent Color

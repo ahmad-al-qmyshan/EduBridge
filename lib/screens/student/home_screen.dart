@@ -8,6 +8,10 @@ import 'package:edubridge/models/student_model.dart';
 import 'package:edubridge/controllers/settings_controller.dart';
 import 'package:edubridge/controllers/applications_controller.dart';
 
+// تأكد من صحة مسارات هذه الاستدعاءات بناءً على هيكلة مجلداتك
+import 'package:edubridge/screens/student/applications_screen.dart';
+import 'package:edubridge/screens/student/opportunity_details_screen.dart';
+
 // =============================================================================
 // GetX Controller for Student Home
 // =============================================================================
@@ -78,7 +82,6 @@ class StudentHomeController extends GetxController {
       },
     );
   }
-
 
   void logout() async {
     await _auth.signOut();
@@ -178,27 +181,83 @@ class StudentHomeScreen extends StatelessWidget {
     
     return Row(
       children: [
-        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.file_copy_outlined, count: appsController.allCount.toString(), label: 'applied'.tr, color: Colors.orange))),
+        // 1. In Review Card (Orange)
+        Expanded(
+          child: Obx(() => _buildStatusCard(
+            theme, 
+            icon: Icons.hourglass_top_outlined, 
+            count: appsController.inReviewCount.toString(), 
+            label: 'in_review'.tr, 
+            color: Colors.orange,
+            onTap: () {
+              final appsController = Get.put(ApplicationsController());
+              appsController.changeFilter('In Review');
+              if (Get.isRegistered<MainWrapperController>()) {
+                Get.find<MainWrapperController>().changePage(2);
+              }
+            },
+          )),
+        ),
         const SizedBox(width: 16),
-        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.hourglass_top_outlined, count: appsController.inReviewCount.toString(), label: 'in_review'.tr, color: theme.colorScheme.primary))),
+        // 2. Accepted Card (Green)
+        Expanded(
+          child: Obx(() => _buildStatusCard(
+            theme, 
+            icon: Icons.check_circle_outline, 
+            count: appsController.acceptedCount.toString(), 
+            label: 'accepted'.tr, 
+            color: Colors.green,
+            onTap: () {
+              final appsController = Get.put(ApplicationsController());
+              appsController.changeFilter('Accepted');
+              if (Get.isRegistered<MainWrapperController>()) {
+                Get.find<MainWrapperController>().changePage(2);
+              }
+            },
+          )),
+        ),
         const SizedBox(width: 16),
-        Expanded(child: Obx(() => _buildStatusCard(theme, icon: Icons.check_circle_outline, count: appsController.acceptedCount.toString(), label: 'accepted'.tr, color: Colors.green))),
+        // 3. Rejected Card (Red)
+        Expanded(
+          child: Obx(() => _buildStatusCard(
+            theme, 
+            icon: Icons.cancel_outlined, 
+            count: appsController.rejectedCount.toString(), 
+            label: 'rejected'.tr, 
+            color: Colors.red,
+            onTap: () {
+              final appsController = Get.put(ApplicationsController());
+              appsController.changeFilter('Rejected');
+              if (Get.isRegistered<MainWrapperController>()) {
+                Get.find<MainWrapperController>().changePage(2);
+              }
+            },
+          )),
+        ),
       ],
     );
   }
 
-  Widget _buildStatusCard(ThemeData theme, {required IconData icon, required String count, required String label, required Color color}) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 8),
-          Text(count, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.onBackground)),
-          Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600])),
-        ],
+  Widget _buildStatusCard(ThemeData theme, {required IconData icon, required String count, required String label, required Color color, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1), 
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.2), width: 1), // لمسة جمالية خفيفة للحدود
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(height: 8),
+            Text(count, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.onBackground)),
+            Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600])),
+          ],
+        ),
       ),
     );
   }
@@ -210,7 +269,10 @@ class StudentHomeScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('featured_opportunities'.tr, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-            TextButton(onPressed: () => Get.find<MainWrapperController>().changePage(1), child: Text('see_all'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold))),
+            TextButton(
+              onPressed: () => Get.find<MainWrapperController>().changePage(1), 
+              child: Text('see_all'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold))
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -233,7 +295,11 @@ class StudentHomeScreen extends StatelessWidget {
   Widget _buildOpportunityCard(ThemeData theme, OpportunityModel opp) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: theme.cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: theme.dividerColor.withOpacity(0.1))),
+      decoration: BoxDecoration(
+        color: theme.cardColor, 
+        borderRadius: BorderRadius.circular(16), 
+        border: Border.all(color: theme.dividerColor.withOpacity(0.1))
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -263,11 +329,15 @@ class StudentHomeScreen extends StatelessWidget {
           ]),
           const Divider(height: 32),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(onPressed: () {}, child: Row(children: [
-              Text('view_details'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
-              const SizedBox(width: 4),
-              Icon(Icons.arrow_forward, color: theme.colorScheme.primary, size: 16),
-            ]))
+            // تم تفعيل زر التفاصيل هنا لينقل المستخدم إلى الشاشة المطلوبة
+            TextButton(
+              onPressed: () => Get.to(() => OpportunityDetailsScreen(opportunity: opp)), 
+              child: Row(children: [
+                Text('view_details'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward, color: theme.colorScheme.primary, size: 16),
+              ])
+            )
           ])
         ],
       ),

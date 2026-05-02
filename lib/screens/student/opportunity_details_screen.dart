@@ -4,15 +4,13 @@ import 'package:edubridge/models/opportunity_model.dart';
 import 'package:edubridge/controllers/applications_controller.dart';
 
 class OpportunityDetailsScreen extends StatelessWidget {
-  // Correct: Initialize controller as a class member to prevent re-creation on build.
-  // This also removes the 'const' from the constructor.
-  OpportunityDetailsScreen({super.key});
+  final OpportunityModel opportunity;
 
-  final ApplicationsController applicationsController = Get.put(ApplicationsController());
+  const OpportunityDetailsScreen({super.key, required this.opportunity});
 
   @override
   Widget build(BuildContext context) {
-    final OpportunityModel opportunity = Get.arguments;
+    final ApplicationsController applicationsController = Get.put(ApplicationsController());
     final theme = Theme.of(context);
 
     return Scaffold(

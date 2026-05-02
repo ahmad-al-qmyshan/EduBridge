@@ -28,16 +28,16 @@ class ApplicationsScreen extends StatelessWidget {
           // Body Section: List or Empty State
           Expanded(
             child: Obx(() {
-              if (controller.pendingApplications.isEmpty) {
+              if (controller.filteredApplications.isEmpty) {
                 return _buildEmptyState(theme);
               }
               
               // Bind to the new reactive list
               return ListView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: controller.pendingApplications.length,
+                itemCount: controller.filteredApplications.length,
                 itemBuilder: (context, index) {
-                  return _buildApplicationCard(controller.pendingApplications[index], theme);
+                  return _buildApplicationCard(controller.filteredApplications[index], theme);
                 },
               );
             }),
@@ -79,83 +79,86 @@ class ApplicationsScreen extends StatelessWidget {
 
   Widget _buildFilterTabs(ThemeData theme, ApplicationsController controller) {
     return SizedBox(
-      height: 40,
-      child: ListView.separated(
+      height: 115,
+      child: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         scrollDirection: Axis.horizontal,
-        itemCount: 5,
-        separatorBuilder: (context, index) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          // Titles are static, counts will be reactive.
-          final tabTitles = [
-            'tab_all'.tr,
-            'tab_submitted'.tr,
-            'tab_in_review'.tr,
-            'tab_accepted'.tr,
-            'tab_rejected'.tr,
-          ];
-
-          return Obx(() {
-            final isSelected = controller.selectedTabIndex.value == index;
-
-            return GestureDetector(
-              onTap: () => controller.changeTab(index),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                decoration: BoxDecoration(
-                  color: isSelected ? theme.colorScheme.primary : theme.scaffoldBackgroundColor,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isSelected ? theme.colorScheme.primary : theme.dividerColor.withOpacity(0.2),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      tabTitles[index],
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : theme.colorScheme.onBackground,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isSelected ? Colors.white.withOpacity(0.2) : Colors.grey.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Obx(() {
-                        int count;
-                        switch (index) {
-                          case 0: count = controller.allCount; break;
-                          case 1: count = controller.submittedCount; break;
-                          case 2: count = controller.inReviewCount; break;
-                          case 3: count = controller.acceptedCount; break;
-                          case 4: count = controller.rejectedCount; break;
-                          default: count = 0;
-                        }
-                        return Text(
-                          '$count',
-                          style: TextStyle(
-                            color: isSelected
-                                ? Colors.white
-                                : theme.colorScheme.onBackground,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        );
-                      }),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          });
-        },
+        children: [
+          _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, theme, controller),
+          const SizedBox(width: 12),
+          _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.rate_review_outlined, theme, controller),
+          const SizedBox(width: 12),
+          _buildFilterCard('Accepted', 'tab_accepted'.tr, Icons.check_circle_outline, theme, controller),
+          const SizedBox(width: 12),
+          _buildFilterCard('Rejected', 'tab_rejected'.tr, Icons.cancel_outlined, theme, controller),
+        ],
       ),
     );
+  }
+
+  Widget _buildFilterCard(String filterKey, String title, IconData icon, ThemeData theme, ApplicationsController controller) {
+    return Obx(() {
+      final isSelected = controller.selectedFilter.value == filterKey;
+      
+      int count = 0;
+      Color primaryColor;
+      
+      if (filterKey == 'All') {
+        count = controller.allCount;
+        primaryColor = const Color(0xFF2196F3); // Vibrant Blue
+      } else if (filterKey == 'In Review') {
+        count = controller.inReviewCount;
+        primaryColor = Colors.orange;
+      } else if (filterKey == 'Accepted') {
+        count = controller.acceptedCount;
+        primaryColor = Colors.green;
+      } else { // Rejected
+        count = controller.rejectedCount;
+        primaryColor = Colors.red;
+      }
+
+      return GestureDetector(
+        onTap: () => controller.changeFilter(filterKey),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 105,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: isSelected ? primaryColor : theme.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? primaryColor : theme.dividerColor.withOpacity(0.1),
+            ),
+            boxShadow: isSelected
+                ? [BoxShadow(color: primaryColor.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))]
+                : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: isSelected ? Colors.white : Colors.grey, size: 24),
+              Text(
+                count.toString(),
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: isSelected ? Colors.white : theme.colorScheme.onSurface,
+                ),
+              ),
+              Text(
+                title,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isSelected ? Colors.white.withOpacity(0.9) : Colors.grey,
+                  fontWeight: FontWeight.bold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _buildEmptyState(ThemeData theme) {

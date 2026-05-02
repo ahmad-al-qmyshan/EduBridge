@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/student_model.dart';
 
 class ProfileController extends GetxController {
@@ -13,11 +14,58 @@ class ProfileController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxInt calculatedCompleteness = 0.obs;
 
+  // --- Edit Form Controllers ---
+  late TextEditingController firstNameController;
+  late TextEditingController fatherNameController;
+  late TextEditingController lastNameController;
+  late TextEditingController majorController;
+  late TextEditingController universityController;
+  late TextEditingController universityNameController;
+  late TextEditingController gpaController;
+  late TextEditingController aboutController;
+  late TextEditingController phoneController;
+  late TextEditingController linkedInController;
+  late TextEditingController cvController;
+  
+  final RxList<TextEditingController> skillControllers = <TextEditingController>[].obs;
+  final RxBool isAvailableEdit = true.obs;
+
   // --- Lifecycle ---
   @override
   void onInit() {
     super.onInit();
+    firstNameController = TextEditingController();
+    fatherNameController = TextEditingController();
+    lastNameController = TextEditingController();
+    majorController = TextEditingController();
+    universityController = TextEditingController();
+    universityNameController = TextEditingController();
+    gpaController = TextEditingController();
+    aboutController = TextEditingController();
+    phoneController = TextEditingController();
+    linkedInController = TextEditingController();
+    cvController = TextEditingController();
+
     fetchUserProfile();
+  }
+
+  @override
+  void onClose() {
+    firstNameController.dispose();
+    fatherNameController.dispose();
+    lastNameController.dispose();
+    majorController.dispose();
+    universityController.dispose();
+    universityNameController.dispose();
+    gpaController.dispose();
+    aboutController.dispose();
+    phoneController.dispose();
+    linkedInController.dispose();
+    cvController.dispose();
+    for (var controller in skillControllers) {
+      controller.dispose();
+    }
+    super.onClose();
   }
 
   // --- Fetch Logic ---
@@ -99,6 +147,108 @@ class ProfileController extends GetxController {
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
       );
+    }
+  }
+
+  // --- Edit Profile Data Preparation ---
+  void initEditData() {
+    final student = currentStudent.value;
+    if (student == null) return;
+    
+    firstNameController.text = student.firstName;
+    fatherNameController.text = student.fatherName;
+    lastNameController.text = student.lastName;
+    majorController.text = student.major;
+    universityController.text = student.university;
+    universityNameController.text = student.universityName;
+    gpaController.text = student.gpa.toString();
+    aboutController.text = student.about;
+    phoneController.text = student.phone;
+    linkedInController.text = student.linkedInUrl;
+    cvController.text = student.cvUrl;
+    isAvailableEdit.value = student.isAvailable;
+
+    // Prepare dynamic skill controllers
+    for (var c in skillControllers) {
+      c.dispose();
+    }
+    skillControllers.clear();
+    for (var skill in student.skills) {
+      skillControllers.add(TextEditingController(text: skill));
+    }
+  }
+
+  void addSkillField() {
+    skillControllers.add(TextEditingController());
+  }
+
+  void removeSkillField(int index) {
+    skillControllers[index].dispose();
+    skillControllers.removeAt(index);
+  }
+
+  // --- Save Edited Profile ---
+  Future<void> saveEditedProfile() async {
+    final current = currentStudent.value;
+    if (current == null) return;
+
+    List<String> updatedSkills = skillControllers
+        .map((c) => c.text.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+
+    double parsedGpa = double.tryParse(gpaController.text.trim()) ?? current.gpa;
+
+    final updatedStudent = StudentModel(
+      id: current.id,
+      firstName: firstNameController.text.trim(),
+      fatherName: fatherNameController.text.trim(),
+      lastName: lastNameController.text.trim(),
+      major: majorController.text.trim(),
+      university: universityController.text.trim(),
+      universityName: universityNameController.text.trim(),
+      gpa: parsedGpa,
+      email: current.email, // Kept intact, not editable here
+      phone: phoneController.text.trim(),
+      isProfileComplete: current.isProfileComplete,
+      isAvailable: isAvailableEdit.value,
+      about: aboutController.text.trim(),
+      graduationYear: current.graduationYear,
+      skills: updatedSkills,
+      linkedInUrl: linkedInController.text.trim(),
+      cvUrl: cvController.text.trim(),
+      profileCompleteness: current.profileCompleteness,
+    );
+
+    await updateUserProfile(updatedStudent);
+    Get.back(); // Return to profile screen automatically
+  }
+
+  // --- Logout Logic ---
+  Future<void> logout() async {
+    await _auth.signOut();
+    Get.offAllNamed('/welcome');
+  }
+
+  // --- URL Launcher Logic ---
+  Future<void> launchProfileUrl(String urlString, String name) async {
+    if (urlString.trim().isEmpty) {
+      Get.snackbar(
+        'Missing Link', 
+        'Please edit your profile to add your $name.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orangeAccent,
+        colorText: Colors.white,
+      );
+      return;
+    }
+    final Uri url = Uri.parse(urlString);
+    try {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        Get.snackbar('Error', 'Could not launch $urlString', snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Invalid URL format.', snackPosition: SnackPosition.BOTTOM);
     }
   }
 }
