@@ -1,5 +1,18 @@
 {
   "login": "Login",
   "welcomeMessage": "Welcome to EduBridge",
-  "signup": "Sign Up"
+  "signup": "Sign Up",
+  "dashboard_overview": "Here is your dashboard overview",
+  "overview": "Overview",
+  "active_opportunities": "Active Opportunities",
+  "pending_applicants": "Pending Applicants",
+  "current_students": "Current Students",
+  "student_management": "Student Management",
+  "applicants": "Applicants",
+  "broadcast_message": "Broadcast Message",
+  "no_students_found": "No students found",
+  "company_details": "Company Details",
+  "app_settings": "App Settings",
+  "edit_profile": "Edit Profile",
+  "active_status": "Active Status"
 }

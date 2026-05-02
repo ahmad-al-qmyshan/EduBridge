@@ -12,6 +12,7 @@ class ProfileController extends GetxController {
   // --- State Management ---
   final Rx<StudentModel?> currentStudent = Rx<StudentModel?>(null);
   final RxBool isLoading = true.obs;
+  final RxBool isSaving = false.obs;
   final RxInt calculatedCompleteness = 0.obs;
 
   // --- Edit Form Controllers ---
@@ -120,6 +121,7 @@ class ProfileController extends GetxController {
   // --- Update Logic ---
   Future<void> updateUserProfile(StudentModel updatedData) async {
     try {
+      isSaving.value = true;
       final user = _auth.currentUser;
       if (user == null) {
         throw Exception("User not authenticated.");
@@ -132,12 +134,15 @@ class ProfileController extends GetxController {
       currentStudent.value = updatedData;
       _calculateCompleteness(updatedData);
 
+      Get.back(); // Navigate back only on success
+
       Get.snackbar(
         'Success',
         'Profile updated successfully!',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.green,
         colorText: Colors.white,
+        duration: const Duration(seconds: 3),
       );
     } catch (e) {
       Get.snackbar(
@@ -147,6 +152,8 @@ class ProfileController extends GetxController {
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
       );
+    } finally {
+      isSaving.value = false;
     }
   }
 
@@ -189,6 +196,8 @@ class ProfileController extends GetxController {
 
   // --- Save Edited Profile ---
   Future<void> saveEditedProfile() async {
+    if (isSaving.value) return; // Prevent multiple clicks
+    
     final current = currentStudent.value;
     if (current == null) return;
 
@@ -221,7 +230,6 @@ class ProfileController extends GetxController {
     );
 
     await updateUserProfile(updatedStudent);
-    Get.back(); // Return to profile screen automatically
   }
 
   // --- Logout Logic ---

@@ -130,6 +130,22 @@ class AppTranslations extends Translations {
           'requirements': 'Requirements',
           'apply_now': 'Apply Now',
           'application_successful': 'Application submitted successfully!',
+          
+          // Company Screens
+          'dashboard_overview': 'Here is your dashboard overview',
+          'overview': 'Overview',
+          'active_opportunities': 'Active Opportunities',
+          'pending_applicants': 'Pending Applicants',
+          'current_students': 'Current Students',
+          'student_management': 'Student Management',
+          'applicants': 'Applicants',
+          'broadcast_message': 'Broadcast Message',
+          'no_students_found': 'No students found',
+          'company_details': 'Company Details',
+          'app_settings': 'App Settings',
+          'edit_profile': 'Edit Profile',
+          'active_status': 'Active Status',
+          'post_new_opportunity': 'Post New Opportunity',
         },
         'ar_SA': {
           // Welcome Screen
@@ -258,6 +274,22 @@ class AppTranslations extends Translations {
           'requirements': 'المتطلبات',
           'apply_now': 'تقديم الآن',
           'application_successful': 'تم تقديم الطلب بنجاح!',
+
+          // Company Screens
+          'dashboard_overview': 'إليك نظرة عامة على لوحة القيادة',
+          'overview': 'نظرة عامة',
+          'active_opportunities': 'الفرص الفعالة',
+          'pending_applicants': 'المتقدمين قيد الانتظار',
+          'current_students': 'الطلاب الحاليين',
+          'student_management': 'إدارة الطلاب',
+          'applicants': 'المتقدمين',
+          'broadcast_message': 'إرسال رسالة جماعية',
+          'no_students_found': 'لا يوجد طلاب حتى الآن',
+          'company_details': 'تفاصيل الشركة',
+          'app_settings': 'إعدادات التطبيق',
+          'edit_profile': 'تعديل الملف الشخصي',
+          'active_status': 'حالة التفعيل',
+          'post_new_opportunity': 'نشر فرصة جديدة',
         }
       };
 }

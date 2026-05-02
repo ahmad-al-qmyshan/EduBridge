@@ -4,6 +4,7 @@ import 'package:edubridge/screens/student/home_screen.dart';
 import 'package:edubridge/screens/student/opportunities_screen.dart';
 import 'package:edubridge/screens/student/applications_screen.dart';
 import 'package:edubridge/screens/student/profile_screen.dart';
+import 'package:edubridge/screens/student/chat_screen.dart';
 
 // =============================================================================
 // GetX Controller for Navigation
@@ -32,6 +33,7 @@ class MainWrapper extends StatelessWidget {
       const StudentHomeScreen(),
       const OpportunitiesScreen(),
       const ApplicationsScreen(),
+      const ChatScreen(),
       const ProfileScreen(),
     ];
 
@@ -73,6 +75,11 @@ class MainWrapper extends StatelessWidget {
                 icon: Icon(Icons.assignment_outlined),
                 activeIcon: Icon(Icons.assignment),
                 label: 'applications'.tr,
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.chat_bubble_outline),
+                activeIcon: Icon(Icons.chat_bubble),
+                label: 'Chat',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline),

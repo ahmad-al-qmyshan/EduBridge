@@ -1,5 +1,18 @@
 {
   "login": "تسجيل الدخول",
   "welcomeMessage": "أهلاً بك في EduBridge",
-  "signup": "إنشاء حساب"
+  "signup": "إنشاء حساب",
+  "dashboard_overview": "إليك نظرة عامة على لوحة القيادة الخاصة بك",
+  "overview": "نظرة عامة",
+  "active_opportunities": "الفرص الفعالة",
+  "pending_applicants": "المتقدمين قيد الانتظار",
+  "current_students": "الطلاب الحاليين",
+  "student_management": "إدارة الطلاب",
+  "applicants": "المتقدمين",
+  "broadcast_message": "إرسال رسالة جماعية",
+  "no_students_found": "لا يوجد طلاب حتى الآن",
+  "company_details": "تفاصيل الشركة",
+  "app_settings": "إعدادات التطبيق",
+  "edit_profile": "تعديل الملف الشخصي",
+  "active_status": "حالة التفعيل"
 }

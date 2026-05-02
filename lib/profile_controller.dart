@@ -94,9 +94,9 @@ class ProfileController extends GetxController {
       linkedIn.value = updatedData['linkedIn']!;
 
       Get.back(); // Close the BottomSheet
-      Get.snackbar('Success', 'Profile updated successfully', backgroundColor: const Color(0xFF2196F3), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Success', 'Profile updated successfully', backgroundColor: Colors.green, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar('Error', 'Failed to update profile: $e');
+      Get.snackbar('Error', e.toString(), backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isSaving.value = false;
     }

@@ -75,7 +75,7 @@ class LoginController extends GetxController {
           // Role verified, navigate to the correct dashboard
           Get.offAllNamed(selectedRole.value == UserRole.student
               ? '/home_student'
-              : selectedRole.value == UserRole.company ? '/home_company' : '/home_instructor');
+              : selectedRole.value == UserRole.company ? '/company_wrapper' : '/instructor_wrapper');
         } else {
           // Role mismatch, sign out and show error
           await _auth.signOut();

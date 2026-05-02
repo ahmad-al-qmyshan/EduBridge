@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class OpportunityModel {
   final String id;
   final String title;
+  final String companyId;
   final String companyName;
   final String location;
   final String region;
@@ -13,10 +14,12 @@ class OpportunityModel {
   final String description;
   final String requirements;
   final DateTime? createdAt;
+  final bool isActive;
 
   OpportunityModel({
     required this.id,
     required this.title,
+    required this.companyId,
     required this.companyName,
     required this.location,
     required this.region,
@@ -27,12 +30,10 @@ class OpportunityModel {
     required this.description,
     required this.requirements,
     this.createdAt,
+    this.isActive = true,
   });
 
-  // تحويل البيانات القادمة من فايربيس إلى كائن داخل التطبيق
   factory OpportunityModel.fromMap(Map<String, dynamic> map, String documentId) {
-    // Safely handle the 'requirements' field which might be a List from the seeder
-    // or a String from manual entry.
     String requirementsString;
     if (map['requirements'] is List) {
       requirementsString = (map['requirements'] as List).join('\n• ');
@@ -46,6 +47,7 @@ class OpportunityModel {
     return OpportunityModel(
       id: documentId,
       title: map['title']?.toString() ?? '',
+      companyId: map['companyId']?.toString() ?? '',
       companyName: map['companyName']?.toString() ?? '',
       location: map['location']?.toString() ?? '',
       region: map['region']?.toString() ?? '',
@@ -58,13 +60,14 @@ class OpportunityModel {
       createdAt: map['createdAt'] != null 
           ? (map['createdAt'] as Timestamp).toDate() 
           : null,
+      isActive: map['isActive'] ?? true,
     );
   }
 
-  // تحويل البيانات من التطبيق إلى فايربيس
   Map<String, dynamic> toMap() {
     return {
       'title': title,
+      'companyId': companyId,
       'companyName': companyName,
       'location': location,
       'region': region,
@@ -75,6 +78,7 @@ class OpportunityModel {
       'description': description,
       'requirements': requirements,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
+      'isActive': isActive,
     };
   }
 }

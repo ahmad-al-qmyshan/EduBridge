@@ -14,9 +14,10 @@ class ApplicationsController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Tab change method
+  // Tab change method to update filter and trigger Firestore fetch
   void changeFilter(String filter) {
     selectedFilter.value = filter;
+    fetchApplications(); 
   }
 
   // Computed getters to display counts on the chips

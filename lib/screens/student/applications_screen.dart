@@ -79,86 +79,47 @@ class ApplicationsScreen extends StatelessWidget {
 
   Widget _buildFilterTabs(ThemeData theme, ApplicationsController controller) {
     return SizedBox(
-      height: 115,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        children: [
-          _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, theme, controller),
-          const SizedBox(width: 12),
-          _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.rate_review_outlined, theme, controller),
-          const SizedBox(width: 12),
-          _buildFilterCard('Accepted', 'tab_accepted'.tr, Icons.check_circle_outline, theme, controller),
-          const SizedBox(width: 12),
-          _buildFilterCard('Rejected', 'tab_rejected'.tr, Icons.cancel_outlined, theme, controller),
-        ],
-      ),
+      height: 125,
+      child: Obx(() => ListView(
+            clipBehavior: Clip.none,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            scrollDirection: Axis.horizontal,
+            children: [
+              _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, theme, controller),
+              const SizedBox(width: 12),
+              _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.rate_review_outlined, theme, controller),
+              const SizedBox(width: 12),
+              _buildFilterCard('Accepted', 'tab_accepted'.tr, Icons.check_circle_outline, theme, controller),
+              const SizedBox(width: 12),
+              _buildFilterCard('Rejected', 'tab_rejected'.tr, Icons.cancel_outlined, theme, controller),
+            ],
+          )),
     );
   }
 
   Widget _buildFilterCard(String filterKey, String title, IconData icon, ThemeData theme, ApplicationsController controller) {
-    return Obx(() {
-      final isSelected = controller.selectedFilter.value == filterKey;
-      
-      int count = 0;
-      Color primaryColor;
-      
-      if (filterKey == 'All') {
-        count = controller.allCount;
-        primaryColor = const Color(0xFF2196F3); // Vibrant Blue
-      } else if (filterKey == 'In Review') {
-        count = controller.inReviewCount;
-        primaryColor = Colors.orange;
-      } else if (filterKey == 'Accepted') {
-        count = controller.acceptedCount;
-        primaryColor = Colors.green;
-      } else { // Rejected
-        count = controller.rejectedCount;
-        primaryColor = Colors.red;
-      }
+    final isSelected = controller.selectedFilter.value == filterKey;
+    
+    int count = 0;
+    
+    if (filterKey == 'All') {
+      count = controller.allCount;
+    } else if (filterKey == 'In Review') {
+      count = controller.inReviewCount;
+    } else if (filterKey == 'Accepted') {
+      count = controller.acceptedCount;
+    } else { // Rejected
+      count = controller.rejectedCount;
+    }
 
-      return GestureDetector(
-        onTap: () => controller.changeFilter(filterKey),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: 105,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: isSelected ? primaryColor : theme.cardColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? primaryColor : theme.dividerColor.withOpacity(0.1),
-            ),
-            boxShadow: isSelected
-                ? [BoxShadow(color: primaryColor.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))]
-                : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Icon(icon, color: isSelected ? Colors.white : Colors.grey, size: 24),
-              Text(
-                count.toString(),
-                style: theme.textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? Colors.white : theme.colorScheme.onSurface,
-                ),
-              ),
-              Text(
-                title,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isSelected ? Colors.white.withOpacity(0.9) : Colors.grey,
-                  fontWeight: FontWeight.bold,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      );
-    });
+    return _FilterCardItem(
+      filterKey: filterKey,
+      title: title,
+      icon: icon,
+      count: count,
+      isSelected: isSelected,
+      onTap: () => controller.changeFilter(filterKey),
+    );
   }
 
   Widget _buildEmptyState(ThemeData theme) {
@@ -192,6 +153,105 @@ class ApplicationsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 48), // Padding from bottom nav
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterCardItem extends StatefulWidget {
+  final String filterKey;
+  final String title;
+  final IconData icon;
+  final int count;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _FilterCardItem({
+    required this.filterKey,
+    required this.title,
+    required this.icon,
+    required this.count,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_FilterCardItem> createState() => _FilterCardItemState();
+}
+
+class _FilterCardItemState extends State<_FilterCardItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const primaryColor = Color(0xFF2196F3);
+    
+    final isActive = widget.isSelected;
+    final scale = (isActive || _isHovered) ? 1.05 : 1.0;
+    final inactiveTextColor = theme.textTheme.bodyMedium?.color ?? Colors.grey;
+    
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: scale,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            width: 105,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isActive ? primaryColor : theme.cardColor,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: isActive ? primaryColor : theme.dividerColor.withOpacity(0.1),
+              ),
+              boxShadow: isActive
+                  ? [BoxShadow(color: primaryColor.withOpacity(0.4), blurRadius: 12, spreadRadius: 2, offset: const Offset(0, 4))]
+                  : (_isHovered 
+                      ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 4))] 
+                      : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))]),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                AnimatedTheme(
+                  data: theme.copyWith(
+                    iconTheme: IconThemeData(color: isActive ? Colors.white : inactiveTextColor),
+                  ),
+                  child: Icon(widget.icon, size: 24),
+                ),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  style: theme.textTheme.headlineMedium!.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isActive ? Colors.white : theme.colorScheme.onSurface,
+                  ),
+                  child: Text(widget.count.toString()),
+                ),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeInOut,
+                  style: theme.textTheme.bodySmall!.copyWith(
+                    color: isActive ? Colors.white : inactiveTextColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  child: Text(widget.title),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -1,127 +1,241 @@
+import 'package:edubridge/models/add_opportunity_controller.dart';
+
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import '../../models/opportunity_model.dart';
-import '../../services/database_service.dart';
+// Required for GetX .tr string translations
 import 'package:get/get.dart';
 
-class AddOpportunityScreen extends StatefulWidget {
+class AddOpportunityScreen extends StatelessWidget {
   const AddOpportunityScreen({super.key});
 
   @override
-  State<AddOpportunityScreen> createState() => _AddOpportunityScreenState();
-}
-
-class _AddOpportunityScreenState extends State<AddOpportunityScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _locationController = TextEditingController(); // For City
-  final _salaryController = TextEditingController();
-  final _durationController = TextEditingController();
-  final _descController = TextEditingController();
-  final _requirementsController = TextEditingController();
-
-  String? _selectedRegion;
-  String? _selectedMajor;
-  String? _selectedType;
-
-  bool _isLoading = false;
-
-  // Data for dropdowns
-  final List<String> _regions = ['Riyadh', 'Makkah', 'Eastern', 'Asir', 'Madinah', 'Tabuk', 'Qassim', 'Hail', 'Jazan', 'Najran', 'Al Baha', 'Northern Borders', 'Al Jouf'];
-  final List<String> _fields = ['Computer Science & IT', 'Business & Administration', 'Engineering & Architecture', 'Health Sciences', 'Humanities & Arts', 'Sciences'];
-  final List<String> _types = ['Summer Internship', 'Cooperative Training'];
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _locationController.dispose();
-    _salaryController.dispose();
-    _durationController.dispose();
-    _descController.dispose();
-    _requirementsController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submitOpportunity() async {
-    if (!_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("الرجاء تعبئة جميع الحقول المطلوبة")),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        setState(() => _isLoading = false);
-        return;
-      }
-      
-      // Using a dummy company name for now. This should be fetched from the company's profile.
-      const String companyName = "EduBridge Partner Company";
-
-      final newOpportunity = OpportunityModel(
-        id: '', // Firestore will generate this.
-        title: _titleController.text.trim(),
-        companyName: companyName,
-        location: _locationController.text.trim(),
-        region: 'Riyadh',
-        type: 'Summer Internship',
-        duration: '3 months',
-        salary: '5000 SAR',
-        major: 'Computer Science & IT',
-        description: _descController.text.trim(),
-        requirements: '',
-        createdAt: DateTime.now(),
-      );
-
-      await DatabaseService().addOpportunity(newOpportunity);
-
-      if (mounted) {
-        Navigator.pop(context); // العودة للخلف بعد النجاح
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("تم إضافة الفرصة بنجاح!")),
-        );
-      }
-    } catch (e) {
-      print("Error: $e");
-    } finally {
-      setState(() => _isLoading = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final controller = Get.put(AddOpportunityController());
+    final theme = Theme.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: const Text("إضافة فرصة تدريبية")),
-      body: _isLoading 
-        ? const Center(child: CircularProgressIndicator()) 
-        : Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  TextField(controller: _titleController, decoration: const InputDecoration(labelText: "عنوان الفرصة")),
-                  const SizedBox(height: 15),
-                  TextField(controller: _locationController, decoration: const InputDecoration(labelText: "الموقع (المدينة)")),
-                  const SizedBox(height: 15),
-                  TextField(
-                    controller: _descController, 
-                    maxLines: 4, 
-                    decoration: const InputDecoration(labelText: "وصف الفرصة ومتطلباتها", alignLabelWithHint: true, border: OutlineInputBorder()),
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: const Text('Post New Opportunity'), // Fallback string to unblock build
+        centerTitle: true,
+        backgroundColor: theme.scaffoldBackgroundColor,
+        elevation: 0,
+      ),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(20.0),
+          child: Form(
+            key: controller.formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionTitle(theme, 'Opportunity Details'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: controller.titleController,
+                  label: 'Title',
+                  theme: theme,
+                  validator: (val) => val == null || val.trim().isEmpty ? 'Required field' : null,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _buildTextField(
+                      controller: controller.locationController,
+                      label: 'city'.tr,
+                      theme: theme,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'required_field'.tr : null,
+                    )),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildDropdown(
+                      value: controller.selectedRegion.value,
+                      items: controller.saudiRegions,
+                      label: 'Region',
+                      theme: theme,
+                      onChanged: (val) => controller.selectedRegion.value = val,
+                    )),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _buildDropdown(
+                      value: controller.selectedMajor.value,
+                      items: controller.majors,
+                      label: 'Major',
+                      theme: theme,
+                      onChanged: (val) => controller.selectedMajor.value = val,
+                    )),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildDropdown(
+                      value: controller.selectedType.value,
+                      items: controller.types,
+                      label: 'Type',
+                      theme: theme,
+                      onChanged: (val) => controller.selectedType.value = val,
+                    )),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _buildTextField(
+                      controller: controller.durationController,
+                      label: 'Duration', // e.g., "3 Months"
+                      theme: theme,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'Required field' : null,
+                    )),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildTextField(
+                      controller: controller.salaryController,
+                      label: 'Salary',
+                      theme: theme,
+                      keyboardType: TextInputType.number,
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) return 'Required field';
+                        if (double.tryParse(val) == null) return 'Numbers only';
+                        return null;
+                      },
+                    )),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                _buildSectionTitle(theme, 'Description'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: controller.descriptionController,
+                  label: 'Description',
+                  theme: theme,
+                  maxLines: 4,
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) return 'Required field';
+                    if (val.trim().length < 20) return 'Minimum 20 characters required';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 24),
+                _buildSectionTitle(theme, 'Requirements'),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: controller.requirementsController,
+                  label: 'Requirements',
+                  theme: theme,
+                  maxLines: 4,
+                  validator: (val) {
+                    if (val == null || val.trim().isEmpty) return 'Required field';
+                    if (val.trim().length < 20) return 'Minimum 20 characters required';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 40),
+                ElevatedButton(
+                  onPressed: controller.isSaving.value ? null : controller.saveOpportunity,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2196F3),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(55),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    elevation: 0,
                   ),
-                  const SizedBox(height: 30),
-                  ElevatedButton(
-                    onPressed: _submitOpportunity,
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
-                    child: const Text("نشر الفرصة الآن"),
-                  ),
-                ],
-              ),
+                  child: controller.isSaving.value
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        )
+                      : const Text('Publish Opportunity', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+                const SizedBox(height: 20),
+              ],
             ),
           ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildSectionTitle(ThemeData theme, String title) {
+    return Text(
+      title,
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    );
+  }
+
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    required ThemeData theme,
+    int maxLines = 1,
+    TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator,
+  }) {
+    return TextFormField(
+      controller: controller,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      validator: validator,
+      decoration: InputDecoration(
+        labelText: label,
+        alignLabelWithHint: maxLines > 1,
+        filled: true,
+        fillColor: theme.cardColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.1)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF2196F3)),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDropdown({
+    required String? value,
+    required List<String> items,
+    required String label,
+    required ThemeData theme,
+    required void Function(String?) onChanged,
+  }) {
+    return DropdownButtonFormField<String>(
+      value: value,
+      items: items.map((item) => DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
+      onChanged: onChanged,
+      validator: (val) => val == null ? 'Required field' : null,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: theme.cardColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.1)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF2196F3)),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.redAccent),
+        ),
+      ),
     );
   }
 }
