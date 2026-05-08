@@ -84,6 +84,9 @@ class ProfileController extends GetxController {
       if (!docSnapshot.exists) {
         docSnapshot = await _firestore.collection('StudentModel').doc(user.uid).get();
       }
+      if (!docSnapshot.exists) {
+        docSnapshot = await _firestore.collection('students').doc(user.uid).get();
+      }
 
       if (docSnapshot.exists) {
         final student = StudentModel.fromMap(docSnapshot.data()!, docSnapshot.id);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:edubridge/models/opportunity_model.dart';
 import 'package:edubridge/controllers/applications_controller.dart';
+import 'company_details_screen.dart';
 
 class OpportunityDetailsScreen extends StatelessWidget {
   final OpportunityModel opportunity;
@@ -9,6 +10,7 @@ class OpportunityDetailsScreen extends StatelessWidget {
   const OpportunityDetailsScreen({super.key, required this.opportunity});
 
   @override
+
   Widget build(BuildContext context) {
     final ApplicationsController applicationsController = Get.put(ApplicationsController());
     final theme = Theme.of(context);
@@ -90,11 +92,28 @@ class OpportunityDetailsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            opportunity.companyName,
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.grey,
-              fontSize: 16,
+          InkWell(
+            onTap: () {
+              Get.to(() => CompanyDetailsScreen(companyId: opportunity.companyId));
+            },
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    opportunity.companyName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: const Color(0xFF2196F3),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF2196F3)),
+                ],
+              ),
             ),
           ),
         ],

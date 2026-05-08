@@ -134,6 +134,9 @@ class AppTranslations extends Translations {
           'Accepted': 'Accepted',
           'Rejected': 'Rejected',
           'Deleted': 'Canceled',
+          'Completed': 'Completed',
+          'Reviewed': 'Reviewed',
+          'completed_tab': 'Completed',
           'قيد المراجعة': 'In Review',
           'مقبول': 'Accepted',
           'مرفوض': 'Rejected',
@@ -166,6 +169,25 @@ class AppTranslations extends Translations {
           'location': 'Location',
           'duration': 'Duration (Months)',
           'salary': 'Salary / Stipend',
+          
+          // Missing Localizations
+          'chat': 'Chat',
+          'linkedin_profile': 'LinkedIn Profile',
+          'cv_link': 'CV Link',
+          'about': 'About',
+          'skills': 'Skills',
+          'messages': 'Messages',
+          'companies': 'Companies',
+          'instructors': 'Instructors',
+          'no_messages_yet': 'No messages yet. Start a conversation!',
+          
+          // Reviews & Completion
+          'complete_internship': 'Complete Internship',
+          'rate_company': 'Rate Company',
+          'write_review': 'Write your review here...',
+          'reviewed': 'Reviewed',
+          'cancel': 'Cancel',
+          'submit': 'Submit',
         },
         'ar_SA': {
           // Welcome Screen
@@ -298,6 +320,9 @@ class AppTranslations extends Translations {
           'Accepted': 'مقبول',
           'Rejected': 'مرفوض',
           'Deleted': 'ملغية',
+          'Completed': 'منتهي',
+          'Reviewed': 'تم التقييم',
+          'completed_tab': 'منتهي',
           'قيد المراجعة': 'قيد المراجعة',
           'مقبول': 'مقبول',
           'مرفوض': 'مرفوض',
@@ -330,6 +355,25 @@ class AppTranslations extends Translations {
           'location': 'الموقع',
           'duration': 'المدة (بالأشهر)',
           'salary': 'الراتب / المكافأة',
+          
+          // Missing Localizations
+          'chat': 'المحادثات',
+          'linkedin_profile': 'حساب لينكد إن',
+          'cv_link': 'رابط السيرة الذاتية',
+          'about': 'النبذة',
+          'skills': 'المهارات',
+          'messages': 'الرسائل',
+          'companies': 'الشركات',
+          'instructors': 'المشرفين',
+          'no_messages_yet': 'لا توجد رسائل حتى الآن. ابدأ المحادثة!',
+
+          // Reviews & Completion
+          'complete_internship': 'إكمال التدريب',
+          'rate_company': 'تقييم الشركة',
+          'write_review': 'اكتب تقييمك هنا...',
+          'reviewed': 'تم التقييم',
+          'cancel': 'إلغاء',
+          'submit': 'إرسال',
         }
       };
 }

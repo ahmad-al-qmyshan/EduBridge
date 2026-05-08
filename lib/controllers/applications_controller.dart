@@ -11,6 +11,8 @@ class ApplicationsController extends GetxController {
   // Dummy data list for now (connect to Firestore later)
   final allApplications = <ApplicationModel>[].obs;
 
+  final RxBool isLoading = true.obs;
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -22,16 +24,19 @@ class ApplicationsController extends GetxController {
 
   // Computed getters to display counts on the chips
   int get allCount => allApplications.length;
-  int get inReviewCount => allApplications.where((a) => a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted').length;
+  int get inReviewCount => allApplications.where((a) => (a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted') && a.status != 'Deleted').length;
   int get acceptedCount => allApplications.where((a) => a.status == 'مقبول' || a.status == 'Accepted').length;
+  int get completedCount => allApplications.where((a) => a.status == 'Completed' || a.status == 'Reviewed').length;
   int get rejectedCount => allApplications.where((a) => a.status == 'مرفوض' || a.status == 'Rejected').length;
 
   // Reactive getter to filter applications based on selectedFilter
   List<ApplicationModel> get filteredApplications {
     if (selectedFilter.value == 'In Review') {
-      return allApplications.where((a) => a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted').toList();
+      return allApplications.where((a) => (a.status == 'قيد المراجعة' || a.status == 'In Review' || a.status == 'Pending' || a.status == 'مقدم' || a.status == 'Submitted') && a.status != 'Deleted').toList();
     } else if (selectedFilter.value == 'Accepted') {
       return allApplications.where((a) => a.status == 'مقبول' || a.status == 'Accepted').toList();
+    } else if (selectedFilter.value == 'Completed') {
+      return allApplications.where((a) => a.status == 'Completed' || a.status == 'Reviewed').toList();
     } else if (selectedFilter.value == 'Rejected') {
       return allApplications.where((a) => a.status == 'مرفوض' || a.status == 'Rejected').toList();
     }
@@ -54,23 +59,30 @@ class ApplicationsController extends GetxController {
   // ===========================================================================
   Future<void> fetchApplications() async {
     try {
+      isLoading.value = true;
       final User? user = _auth.currentUser;
-      if (user == null) return;
+      if (user == null) {
+        isLoading.value = false;
+        return;
+      }
 
       final String studentId = user.uid;
 
       // Query all applications strictly matching the current user
-      final snapshot = await _firestore
+      _firestore
           .collection('Applications')
           .where('studentId', isEqualTo: studentId)
-          .get();
-
-      final apps = snapshot.docs.map((doc) => ApplicationModel.fromMap(doc.data(), doc.id)).toList();
-      
-      // Assign to reactive lists for instant global UI updates
-      allApplications.assignAll(apps);
+          .snapshots()
+          .listen((snapshot) {
+        final apps = snapshot.docs.map((doc) => ApplicationModel.fromMap(doc.data(), doc.id)).toList();
+        
+        // Assign to reactive lists for instant global UI updates
+        allApplications.assignAll(apps);
+        isLoading.value = false;
+      });
 
     } catch (e) {
+      isLoading.value = false;
       // Note: If the error says "Missing or insufficient permissions", please check your Firestore Security Rules.
       print('Firestore Error: $e'); 
     }
@@ -114,7 +126,14 @@ class ApplicationsController extends GetxController {
 
       // 1. Fetch student details to extract the studentName safely
       String studentName = "Unknown Student";
-      final studentDoc = await _firestore.collection('StudentModel').doc(studentId).get();
+      var studentDoc = await _firestore.collection('Students').doc(studentId).get();
+      if (!studentDoc.exists) {
+        studentDoc = await _firestore.collection('StudentModel').doc(studentId).get();
+      }
+      if (!studentDoc.exists) {
+        studentDoc = await _firestore.collection('students').doc(studentId).get();
+      }
+
       if (studentDoc.exists && studentDoc.data() != null) {
         final data = studentDoc.data()!;
         studentName = "${data['firstName'] ?? ''} ${data['lastName'] ?? ''}".trim();
@@ -143,6 +162,16 @@ class ApplicationsController extends GetxController {
 
       // 4. Write to the exactly named "Applications" collection
       await docRef.set(applicationData);
+
+      // 4.5 Automatically notify the company about the new application
+      await _firestore.collection('Notifications').add({
+        'userId': companyId,
+        'title': 'New Application Received',
+        'body': 'Student $studentName has applied for "$opportunityTitle".',
+        'createdAt': FieldValue.serverTimestamp(),
+        'isRead': false,
+        'type': 'new_application',
+      });
 
       // 2. Auto-Update UI after Submission
       // Create a model instance to add to the local list for instant UI update
@@ -179,6 +208,38 @@ class ApplicationsController extends GetxController {
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
+    }
+  }
+
+  // ===========================================================================
+  // Submit Review
+  // ===========================================================================
+  Future<void> submitReview({
+    required double rating,
+    required String comment,
+    required ApplicationModel application,
+  }) async {
+    try {
+      final user = _auth.currentUser;
+      if (user == null) return;
+
+      await _firestore.collection('Reviews').add({
+        'companyId': application.companyId,
+        'studentId': user.uid,
+        'studentName': application.studentName ?? 'Unknown Student',
+        'rating': rating,
+        'comment': comment,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      await _firestore.collection('Applications').doc(application.id).update({
+        'status': 'Reviewed',
+      });
+
+      Get.back(); // إغلاق نافذة التقييم
+      Get.snackbar('Success', 'Review submitted successfully!', backgroundColor: Colors.green, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to submit review: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     }
   }
 }

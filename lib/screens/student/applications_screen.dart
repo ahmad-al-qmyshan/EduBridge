@@ -55,16 +55,122 @@ class ApplicationsScreen extends StatelessWidget {
   Widget _buildApplicationCard(ApplicationModel application, ThemeData theme) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        title: Text(
-          application.opportunityTitle ?? 'Opportunity',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              application.opportunityTitle ?? 'Opportunity',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            Text('${'status'.tr}: ${application.status.tr}'),
+            
+            // زر تقييم الشركة يظهر عند اكتمال التدريب
+            if (application.status == 'Completed') ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => _showRatingDialog(application, theme),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2196F3),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: Text('rate_company'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+            
+            // يتغير الزر ليوضح بأنه تم التقييم مسبقاً
+            if (application.status == 'Reviewed') ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: null,
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: Text('reviewed'.tr, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ],
         ),
-        subtitle: Text('${'status'.tr}: ${application.status.tr}'),
       ),
     );
   }
 
+  void _showRatingDialog(ApplicationModel application, ThemeData theme) {
+    final ApplicationsController controller = Get.find();
+    double rating = 5.0;
+    String comment = '';
+
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text('rate_company'.tr, textAlign: TextAlign.center),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(5, (index) {
+                    return IconButton(
+                      icon: Icon(
+                        index < rating ? Icons.star : Icons.star_border,
+                        color: Colors.amber,
+                        size: 32,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          rating = index + 1.0;
+                        });
+                      },
+                    );
+                  }),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  onChanged: (val) => comment = val,
+                  maxLines: 3,
+                  decoration: InputDecoration(
+                    hintText: 'write_review'.tr,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: theme.cardColor,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text('cancel'.tr),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              controller.submitReview(rating: rating, comment: comment, application: application);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2196F3),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            ),
+            child: Text('submit'.tr),
+          ),
+        ],
+      ),
+    );
+  }
   Widget _buildFilterTabs(ThemeData theme, ApplicationsController controller) {
     return SizedBox(
       height: 125,
@@ -73,19 +179,21 @@ class ApplicationsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
             scrollDirection: Axis.horizontal,
             children: [
-              _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, theme, controller),
+              _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, const Color(0xFF2196F3), theme, controller),
               const SizedBox(width: 12),
-              _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.rate_review_outlined, theme, controller),
+              _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.hourglass_top_outlined, Colors.orange, theme, controller),
               const SizedBox(width: 12),
-              _buildFilterCard('Accepted', 'tab_accepted'.tr, Icons.check_circle_outline, theme, controller),
+              _buildFilterCard('Accepted', 'tab_accepted'.tr, Icons.check_circle_outline, Colors.green, theme, controller),
               const SizedBox(width: 12),
-              _buildFilterCard('Rejected', 'tab_rejected'.tr, Icons.cancel_outlined, theme, controller),
+              _buildFilterCard('Completed', 'completed_tab'.tr, Icons.done_all_outlined, Colors.purple, theme, controller),
+              const SizedBox(width: 12),
+              _buildFilterCard('Rejected', 'tab_rejected'.tr, Icons.cancel_outlined, Colors.red, theme, controller),
             ],
           )),
     );
   }
 
-  Widget _buildFilterCard(String filterKey, String title, IconData icon, ThemeData theme, ApplicationsController controller) {
+  Widget _buildFilterCard(String filterKey, String title, IconData icon, Color activeColor, ThemeData theme, ApplicationsController controller) {
     final isSelected = controller.selectedFilter.value == filterKey;
     
     int count = 0;
@@ -96,6 +204,8 @@ class ApplicationsScreen extends StatelessWidget {
       count = controller.inReviewCount;
     } else if (filterKey == 'Accepted') {
       count = controller.acceptedCount;
+    } else if (filterKey == 'Completed') {
+      count = controller.completedCount;
     } else { // Rejected
       count = controller.rejectedCount;
     }
@@ -106,6 +216,7 @@ class ApplicationsScreen extends StatelessWidget {
       icon: icon,
       count: count,
       isSelected: isSelected,
+      activeColor: activeColor,
       onTap: () => controller.changeFilter(filterKey),
     );
   }
@@ -153,6 +264,7 @@ class _FilterCardItem extends StatefulWidget {
   final IconData icon;
   final int count;
   final bool isSelected;
+  final Color activeColor;
   final VoidCallback onTap;
 
   const _FilterCardItem({
@@ -161,6 +273,7 @@ class _FilterCardItem extends StatefulWidget {
     required this.icon,
     required this.count,
     required this.isSelected,
+    required this.activeColor,
     required this.onTap,
   });
 
@@ -174,9 +287,9 @@ class _FilterCardItemState extends State<_FilterCardItem> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
     
     final isActive = widget.isSelected;
+    final activeColor = widget.activeColor;
     final scale = (isActive || _isHovered) ? 1.05 : 1.0;
     final inactiveTextColor = theme.textTheme.bodyMedium?.color ?? Colors.grey;
     
@@ -196,13 +309,14 @@ class _FilterCardItemState extends State<_FilterCardItem> {
             width: 105,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isActive ? primaryColor : theme.cardColor,
-              borderRadius: BorderRadius.circular(30),
+              color: isActive ? activeColor.withOpacity(0.2) : theme.cardColor,
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isActive ? primaryColor : theme.dividerColor.withOpacity(0.1),
+                color: isActive ? activeColor : theme.dividerColor.withOpacity(0.1),
+                width: isActive ? 1.5 : 1.0,
               ),
               boxShadow: isActive
-                  ? [BoxShadow(color: primaryColor.withOpacity(0.4), blurRadius: 12, spreadRadius: 2, offset: const Offset(0, 4))]
+                  ? []
                   : (_isHovered 
                       ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 4))] 
                       : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))]),
@@ -213,7 +327,7 @@ class _FilterCardItemState extends State<_FilterCardItem> {
               children: [
                 AnimatedTheme(
                   data: theme.copyWith(
-                    iconTheme: IconThemeData(color: isActive ? Colors.white : inactiveTextColor),
+                    iconTheme: IconThemeData(color: isActive ? activeColor : inactiveTextColor),
                   ),
                   child: Icon(widget.icon, size: 24),
                 ),
@@ -222,7 +336,7 @@ class _FilterCardItemState extends State<_FilterCardItem> {
                   curve: Curves.easeInOut,
                   style: theme.textTheme.headlineMedium!.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: isActive ? Colors.white : theme.colorScheme.onSurface,
+                    color: isActive ? activeColor : theme.colorScheme.onSurface,
                   ),
                   child: Text(widget.count.toString()),
                 ),
@@ -230,7 +344,7 @@ class _FilterCardItemState extends State<_FilterCardItem> {
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
                   style: theme.textTheme.bodySmall!.copyWith(
-                    color: isActive ? Colors.white : inactiveTextColor,
+                    color: isActive ? activeColor : inactiveTextColor,
                     fontWeight: FontWeight.bold,
                   ),
                   maxLines: 1,

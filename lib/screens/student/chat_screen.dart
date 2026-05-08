@@ -21,7 +21,7 @@ class ChatScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Messages'),
+        title: Text('messages'.tr),
         centerTitle: true,
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
@@ -31,9 +31,9 @@ class ChatScreen extends StatelessWidget {
           labelColor: const Color(0xFF2196F3),
           unselectedLabelColor: Colors.grey,
           indicatorWeight: 3,
-          tabs: const [
-            Tab(text: 'Companies'),
-            Tab(text: 'Instructors'),
+          tabs: [
+            Tab(text: 'companies'.tr),
+            Tab(text: 'instructors'.tr),
           ],
         ),
       ),
@@ -75,7 +75,7 @@ class ChatScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'No messages yet. Start a conversation!',
+                'no_messages_yet'.tr,
                 style: theme.textTheme.bodyLarge?.copyWith(color: Colors.grey),
               ),
             ],

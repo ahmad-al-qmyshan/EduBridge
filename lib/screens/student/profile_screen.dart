@@ -53,8 +53,6 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 24),
               _buildContactSection(theme, student),
               const SizedBox(height: 24),
-              _buildEducationSection(theme, student),
-              const SizedBox(height: 24),
               _buildSkillsSection(theme, student),
               const SizedBox(height: 24),
               _buildProgressSection(theme, controller),
@@ -105,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: () => controller.launchProfileUrl(student.linkedInUrl, "LinkedIn Profile"),
             icon: const Icon(Icons.link, size: 20),
-            label: const Text("LinkedIn Profile"),
+            label: Text('linkedin_profile'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2196F3),
               foregroundColor: Colors.white,
@@ -118,7 +116,7 @@ class ProfileScreen extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: () => controller.launchProfileUrl(student.cvUrl, "CV Link"),
             icon: const Icon(Icons.description_outlined, size: 20),
-            label: const Text("CV Link"),
+            label: Text('cv_link'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2196F3),
               foregroundColor: Colors.white,
@@ -190,7 +188,7 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildAboutSection(ThemeData theme, StudentModel student) {
     return _buildSection(
       theme,
-      title: "About",
+      title: 'about'.tr,
       child: Text(student.about.isNotEmpty ? student.about : 'No about details provided.', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600], height: 1.5)),
     );
   }
@@ -225,62 +223,10 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEducationSection(ThemeData theme, StudentModel student) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Row(children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2196F3).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.school_outlined, color: Color(0xFF2196F3)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(student.major, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                Text(student.university, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
-              ]),
-            )
-          ]),
-          const Divider(height: 24),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-            Row(children: [
-              const Icon(Icons.trending_up, color: Colors.grey, size: 16),
-              const SizedBox(width: 6),
-              Text("GPA: ${student.gpa}", style: theme.textTheme.bodySmall),
-            ]),
-            Row(children: [
-              const Icon(Icons.calendar_today_outlined, color: Colors.grey, size: 16),
-              const SizedBox(width: 6),
-              Text("Grad. ${student.graduationYear}", style: theme.textTheme.bodySmall),
-            ]),
-          ]),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSkillsSection(ThemeData theme, StudentModel student) {
     return _buildSection(
       theme,
-      title: "Skills",
+      title: 'skills'.tr,
       child: Wrap(
         spacing: 8,
         runSpacing: 8,

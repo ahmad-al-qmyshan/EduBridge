@@ -10,6 +10,7 @@ class ApplicantCard extends StatelessWidget {
   final String? major;
   final double? gpa;
   final bool isPendingTab;
+  final bool isAcceptedTab;
 
   const ApplicantCard({
     super.key,
@@ -18,12 +19,18 @@ class ApplicantCard extends StatelessWidget {
     this.major,
     this.gpa,
     this.isPendingTab = false,
+    this.isAcceptedTab = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const primaryColor = Color(0xFF2196F3);
+
+    // استخراج بيانات الطالب من الخريطة المجلوبة مسبقاً في المتحكم
+    final studentData = controller.studentDetails[application.studentId];
+    final String? cvUrl = studentData?['cvUrl']?.toString();
+    final String? linkedInUrl = studentData?['linkedInUrl']?.toString();
 
     return Card(
       elevation: 0,
@@ -102,6 +109,46 @@ class ApplicantCard extends StatelessWidget {
                 ),
               ],
             ),
+
+            // قسم روابط الطالب الديناميكية (لينكد إن والسيرة الذاتية)
+            if ((cvUrl ?? '').isNotEmpty || (linkedInUrl ?? '').isNotEmpty) ...[
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  if ((cvUrl ?? '').isNotEmpty)
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => controller.launchProfileUrl(cvUrl),
+                        icon: const Icon(Icons.description_outlined, size: 18),
+                        label: Text('cv_link'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                  if ((cvUrl ?? '').isNotEmpty && (linkedInUrl ?? '').isNotEmpty)
+                    const SizedBox(width: 12),
+                  if ((linkedInUrl ?? '').isNotEmpty)
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => controller.launchProfileUrl(linkedInUrl),
+                        icon: const Icon(Icons.link, size: 18),
+                        label: Text('linkedin_profile'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: primaryColor,
+                          side: const BorderSide(color: primaryColor),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
             // الأزرار تظهر بشكل إجباري إذا كانت البطاقة معروضة في قائمة "قيد الانتظار"
             if (isPendingTab) ...[
               const SizedBox(height: 16),
@@ -138,6 +185,25 @@ class ApplicantCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+            
+            // Complete Internship Button (For Accepted Tab)
+            if (isAcceptedTab && (application.status == 'Accepted' || application.status == 'مقبول')) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => controller.completeInternship(application),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green, // Success Green
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: Text('complete_internship'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
               ),
             ],
           ],

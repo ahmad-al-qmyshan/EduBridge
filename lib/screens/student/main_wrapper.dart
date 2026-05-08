@@ -79,7 +79,7 @@ class MainWrapper extends StatelessWidget {
               BottomNavigationBarItem(
                 icon: Icon(Icons.chat_bubble_outline),
                 activeIcon: Icon(Icons.chat_bubble),
-                label: 'Chat',
+                label: 'chat'.tr,
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_outline),

@@ -2,7 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../models/application_model.dart';
+import '../../models/student_model.dart';
 
 class CompanyApplicationsController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -19,7 +21,7 @@ class CompanyApplicationsController extends GetxController {
       .toList();
 
   List<ApplicationModel> get acceptedApplications => allApplications
-      .where((a) => a.status == 'Accepted' || a.status == 'مقبول')
+      .where((a) => a.status == 'Accepted' || a.status == 'مقبول' || a.status == 'Completed' || a.status == 'Reviewed')
       .toList();
 
   List<ApplicationModel> get rejectedApplications => allApplications
@@ -86,12 +88,31 @@ class CompanyApplicationsController extends GetxController {
     }
   }
 
+  Future<StudentModel?> getStudentDetails(String studentId) async {
+    try {
+      var doc = await _firestore.collection('Students').doc(studentId).get();
+      if (!doc.exists) {
+        doc = await _firestore.collection('StudentModel').doc(studentId).get();
+      }
+      if (doc.exists && doc.data() != null) {
+        return StudentModel.fromMap(doc.data()!, doc.id);
+      }
+    } catch (e) {
+      print('Error fetching single student details: $e');
+    }
+    return null;
+  }
+
   Future<void> acceptApplication(ApplicationModel application) async {
     await _updateApplicationStatus(application, 'Accepted', 'Application accepted successfully!');
   }
 
   Future<void> rejectApplication(ApplicationModel application) async {
     await _updateApplicationStatus(application, 'Rejected', 'Application rejected.');
+  }
+
+  Future<void> completeInternship(ApplicationModel application) async {
+    await _updateApplicationStatus(application, 'Completed', 'Internship completed successfully!');
   }
 
   Future<void> _updateApplicationStatus(ApplicationModel application, String newStatus, String successMessage) async {
@@ -122,6 +143,21 @@ class CompanyApplicationsController extends GetxController {
       );
     } catch (e) {
       Get.snackbar('Error', 'Failed to update application status: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
+  Future<void> launchProfileUrl(String? urlString) async {
+    if (urlString == null || urlString.trim().isEmpty) {
+      Get.snackbar('Notice', 'Link not provided by the student.', snackPosition: SnackPosition.BOTTOM, backgroundColor: Colors.orangeAccent, colorText: Colors.white);
+      return;
+    }
+    final Uri url = Uri.parse(urlString);
+    try {
+      if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+        Get.snackbar('Error', 'Could not launch link.', snackPosition: SnackPosition.BOTTOM);
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Invalid URL format.', snackPosition: SnackPosition.BOTTOM);
     }
   }
 }

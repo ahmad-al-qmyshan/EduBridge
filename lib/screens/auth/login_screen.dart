@@ -88,8 +88,13 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // ج) الحساب موجود في Auth لكن غير موجود في Firestore (حالة نادرة)
-      throw Exception("لم يتم العثور على بيانات الحساب، يرجى التواصل مع الدعم.");
+      // ج) الحساب موجود في Auth لكن غير موجود في Firestore
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("لم يتم العثور على بيانات الحساب في قاعدة البيانات."), backgroundColor: Colors.red),
+        );
+      }
+      return;
     } on FirebaseAuthException catch (e) {
       String message = "حدث خطأ غير متوقع";
       if (e.code == 'user-not-found')

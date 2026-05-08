@@ -40,6 +40,9 @@ class HomeStudentController extends GetxController {
       if (!studentDoc.exists) {
         studentDoc = await _firestore.collection('StudentModel').doc(studentId).get();
       }
+      if (!studentDoc.exists) {
+        studentDoc = await _firestore.collection('students').doc(studentId).get();
+      }
 
       if (studentDoc.exists && studentDoc.data() != null) {
         student.value = StudentModel.fromMap(studentDoc.data()!, studentDoc.id);
