@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:get/get.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -60,37 +61,35 @@ class _LoginScreenState extends State<LoginScreen> {
 
       // 2. التوجيه الذكي (فحص نوع المستخدم)
       // أ) هل هو طالب؟
-      var studentDoc = await FirebaseFirestore.instance
-          .collection('students')
-          .doc(uid)
-          .get();
+      var studentDoc = await FirebaseFirestore.instance.collection('Students').doc(uid).get();
+      if (!studentDoc.exists) {
+        studentDoc = await FirebaseFirestore.instance.collection('StudentModel').doc(uid).get();
+      }
+      if (!studentDoc.exists) {
+        studentDoc = await FirebaseFirestore.instance.collection('students').doc(uid).get();
+      }
 
-      if (studentDoc.exists && mounted) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/home_student',
-          (route) => false,
-        );
+      if (studentDoc.exists) {
+        Get.offAllNamed('/home_student');
         return;
       }
 
       // ب) هل هي شركة؟
-      var companyDoc = await FirebaseFirestore.instance
-          .collection('companies')
-          .doc(uid)
-          .get();
+      var companyDoc = await FirebaseFirestore.instance.collection('Companies').doc(uid).get();
+      if (!companyDoc.exists) {
+        companyDoc = await FirebaseFirestore.instance.collection('CompanyModel').doc(uid).get();
+      }
+      if (!companyDoc.exists) {
+        companyDoc = await FirebaseFirestore.instance.collection('companies').doc(uid).get();
+      }
 
-      if (companyDoc.exists && mounted) {
-        Navigator.pushNamedAndRemoveUntil(
-          context,
-          '/home_company',
-          (route) => false,
-        );
+      if (companyDoc.exists) {
+        Get.offAllNamed('/company_wrapper');
         return;
       }
 
       // ج) الحساب موجود في Auth لكن غير موجود في Firestore (حالة نادرة)
-      throw "لم يتم العثور على بيانات الحساب، يرجى التواصل مع الدعم.";
+      throw Exception("لم يتم العثور على بيانات الحساب، يرجى التواصل مع الدعم.");
     } on FirebaseAuthException catch (e) {
       String message = "حدث خطأ غير متوقع";
       if (e.code == 'user-not-found')

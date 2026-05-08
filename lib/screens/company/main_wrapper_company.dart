@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'company_home_screen.dart';
 import 'manage_opportunities_screen.dart';
-import 'company_students_screen.dart';
+import 'company_applications_screen.dart';
 import 'company_profile_screen.dart';
 
 // =============================================================================
@@ -21,7 +21,7 @@ class MainWrapperCompany extends StatelessWidget {
     final List<Widget> pages = [
       const CompanyHomeScreen(),
       const ManageOpportunitiesScreen(),
-      const CompanyStudentsScreen(),
+      const CompanyApplicationsScreen(),
       const CompanyProfileScreen(),
     ];
 

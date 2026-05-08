@@ -1,7 +1,7 @@
+import 'package:edubridge/controllers/chat_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import '../controllers/chat_controller.dart';
 import '../models/message_model.dart';
 
 class ChatScreen extends StatelessWidget {
@@ -9,7 +9,7 @@ class ChatScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(ChatController());
+    final controller = Get.put(DirectChatController());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -106,7 +106,7 @@ class ChatScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMessageInput(ChatController controller, ThemeData theme, bool isDark) {
+  Widget _buildMessageInput(DirectChatController controller, ThemeData theme, bool isDark) {
     const primaryBlue = Color(0xFF2196F3);
 
     return Container(

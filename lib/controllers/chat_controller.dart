@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/message_model.dart';
 
-class ChatController extends GetxController {
+class DirectChatController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -61,9 +61,22 @@ class ChatController extends GetxController {
         .orderBy('timestamp', descending: true)
         .snapshots()
         .listen((snapshot) {
-      messages.value = snapshot.docs
-          .map((doc) => MessageModel.fromMap(doc.data(), doc.id))
-          .toList();
+      
+      final List<MessageModel> loadedMessages = [];
+      for (var doc in snapshot.docs) {
+        try {
+          final data = doc.data();
+          // حل مشكلة (Pending Writes) عندما يكون الوقت فارغاً محلياً قبل اعتماده من السيرفر
+          if (data['timestamp'] == null) {
+            data['timestamp'] = Timestamp.now(); 
+          }
+          loadedMessages.add(MessageModel.fromMap(data, doc.id));
+        } catch (e) {
+          debugPrint("Error parsing message: $e");
+        }
+      }
+
+      messages.value = loadedMessages;
       isLoading.value = false;
     }, onError: (e) {
       isLoading.value = false;
@@ -87,6 +100,9 @@ class ChatController extends GetxController {
         timestamp: DateTime.now(), // Ignored by Firestore, overwritten by serverTimestamp in toMap
         isRead: false,
       );
+
+      // التحديث المباشر للواجهة (Optimistic Update) لتظهر الرسالة صاروخياً
+      messages.insert(0, newMessage);
 
       await docRef.set(newMessage.toMap());
     } catch (e) {

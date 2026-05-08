@@ -55,7 +55,7 @@ class DatabaseService {
   /// 1. حفظ بيانات الطالب في كولكشن 'students'
   Future<void> saveStudent(StudentModel student) async {
     await addDocument(
-      collectionPath: 'StudentModel',
+      collectionPath: 'Students',
       data: student.toMap(),
       docId: student.id, // نستخدم UID الخاص بالمستخدم كمعرف للمستند
     );
@@ -64,7 +64,11 @@ class DatabaseService {
   /// 2. جلب بيانات الطالب وتحويلها إلى StudentModel
   Future<StudentModel?> getStudentData(String uid) async {
     try {
-      DocumentSnapshot doc = await getDocument(collectionPath: 'StudentModel', docId: uid);
+      DocumentSnapshot doc = await getDocument(collectionPath: 'Students', docId: uid);
+      if (!doc.exists) {
+        doc = await getDocument(collectionPath: 'StudentModel', docId: uid);
+      }
+      
       if (doc.exists && doc.data() != null) {
         return StudentModel.fromMap(doc.data() as Map<String, dynamic>, doc.id);
       }
@@ -83,5 +87,29 @@ class DatabaseService {
     );
   }
   
+  /// 4. حذف فرصة تدريبية وتحديث حالة جميع الطلبات المرتبطة بها لتصبح 'Deleted'
+  Future<void> deleteOpportunityWithApplications(String opportunityId) async {
+    try {
+      // 1. حذف الفرصة من مجموعة الفرص
+      await _db.collection('Opportunities').doc(opportunityId).delete();
+
+      // 2. البحث عن جميع الطلبات المرتبطة بهذه الفرصة
+      final appsQuery = await _db.collection('Applications')
+          .where('opportunityId', isEqualTo: opportunityId)
+          .get();
+
+      // 3. تحديث حالة جميع الطلبات دفعة واحدة باستخدام Batch
+      if (appsQuery.docs.isNotEmpty) {
+        WriteBatch batch = _db.batch();
+        for (var doc in appsQuery.docs) {
+          batch.update(doc.reference, {'status': 'Deleted'});
+        }
+        await batch.commit();
+      }
+    } catch (e) {
+      throw Exception('خطأ أثناء حذف الفرصة وتحديث الطلبات: $e');
+    }
+  }
+
   // يمكنك إضافة saveCompany و getCompanyData لاحقاً بنفس الطريقة.
 }

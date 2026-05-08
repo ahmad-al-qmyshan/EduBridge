@@ -116,6 +116,12 @@ class AppTranslations extends Translations {
           'clear': 'Clear',
 
           // Applications Screen
+          'applied_for': 'Applied for',
+          'applied_on': 'Applied on',
+          'not_specified': 'Not specified',
+          'unknown_student': 'Unknown Student',
+          'accept': 'Accept',
+          'reject': 'Reject',
           'tab_all': 'All',
           'tab_submitted': 'Submitted',
           'tab_in_review': 'In Review',
@@ -123,6 +129,15 @@ class AppTranslations extends Translations {
           'tab_rejected': 'Rejected',
           'no_applications_yet': 'No applications yet',
           'start_applying_desc': 'Start applying to opportunities to see them here',
+          'status': 'Status',
+          'Pending': 'In Review',
+          'Accepted': 'Accepted',
+          'Rejected': 'Rejected',
+          'Deleted': 'Canceled',
+          'قيد المراجعة': 'In Review',
+          'مقبول': 'Accepted',
+          'مرفوض': 'Rejected',
+          'ملغية': 'Canceled',
 
           // Opportunity Details
           'opportunity_details': 'Opportunity Details',
@@ -146,6 +161,11 @@ class AppTranslations extends Translations {
           'edit_profile': 'Edit Profile',
           'active_status': 'Active Status',
           'post_new_opportunity': 'Post New Opportunity',
+          'title': 'Title',
+          'opportunity_title': 'Opportunity Title',
+          'location': 'Location',
+          'duration': 'Duration (Months)',
+          'salary': 'Salary / Stipend',
         },
         'ar_SA': {
           // Welcome Screen
@@ -260,6 +280,12 @@ class AppTranslations extends Translations {
           'clear': 'مسح',
 
           // Applications Screen
+          'applied_for': 'مقدم على',
+          'applied_on': 'تاريخ التقديم',
+          'not_specified': 'غير محدد',
+          'unknown_student': 'طالب غير معروف',
+          'accept': 'قبول',
+          'reject': 'رفض',
           'tab_all': 'الكل',
           'tab_submitted': 'مقدم',
           'tab_in_review': 'قيد المراجعة',
@@ -267,6 +293,15 @@ class AppTranslations extends Translations {
           'tab_rejected': 'مرفوض',
           'no_applications_yet': 'لا توجد طلبات حتى الآن',
           'start_applying_desc': 'ابدأ التقديم على الفرص لتظهر طلباتك هنا',
+          'status': 'الحالة',
+          'Pending': 'قيد المراجعة',
+          'Accepted': 'مقبول',
+          'Rejected': 'مرفوض',
+          'Deleted': 'ملغية',
+          'قيد المراجعة': 'قيد المراجعة',
+          'مقبول': 'مقبول',
+          'مرفوض': 'مرفوض',
+          'ملغية': 'ملغية',
 
           // Opportunity Details
           'opportunity_details': 'تفاصيل الفرصة',
@@ -290,6 +325,11 @@ class AppTranslations extends Translations {
           'edit_profile': 'تعديل الملف الشخصي',
           'active_status': 'حالة التفعيل',
           'post_new_opportunity': 'نشر فرصة جديدة',
+          'title': 'العنوان',
+          'opportunity_title': 'عنوان الفرصة',
+          'location': 'الموقع',
+          'duration': 'المدة (بالأشهر)',
+          'salary': 'الراتب / المكافأة',
         }
       };
 }

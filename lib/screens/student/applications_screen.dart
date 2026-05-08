@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:edubridge/models/application_model.dart';
 import 'package:edubridge/controllers/applications_controller.dart';
+import 'package:edubridge/screens/notifications_screen.dart';
 
 class ApplicationsScreen extends StatelessWidget {
   const ApplicationsScreen({super.key});
@@ -17,6 +18,9 @@ class ApplicationsScreen extends StatelessWidget {
         title: Text('applications'.tr),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        actions: const [
+          NotificationBell(),
+        ],
       ),
       body: Column(
         children: [
@@ -47,32 +51,16 @@ class ApplicationsScreen extends StatelessWidget {
     );
   }
 
-  /// Helper method to localize the application status from the database.
-  String _localizeStatus(String status) {
-    // Maps the English status from Firestore to the Arabic equivalent for the UI.
-    switch (status) {
-      case 'Pending':
-        return 'قيد المراجعة';
-      case 'Accepted':
-        return 'مقبول';
-      case 'Rejected':
-        return 'مرفوض';
-      default:
-        // Fallback to the original status if it's not one of the above.
-        return status;
-    }
-  }
-
   /// Builds the individual card for an application in the list.
-  Widget _buildApplicationCard(ApplicationModel app, ThemeData theme) {
+  Widget _buildApplicationCard(ApplicationModel application, ThemeData theme) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         title: Text(
-          app.opportunityTitle ?? 'Opportunity',
+          application.opportunityTitle ?? 'Opportunity',
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text('الحالة: ${_localizeStatus(app.status)}'),
+        subtitle: Text('${'status'.tr}: ${application.status.tr}'),
       ),
     );
   }

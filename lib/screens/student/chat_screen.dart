@@ -1,7 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/student/chat_controller.dart';
 import '../../models/message_model.dart';
+import 'package:edubridge/screens/company/direct_chat_screen.dart';
 
 // =============================================================================
 // Chat Screen View
@@ -93,47 +96,67 @@ class ChatScreen extends StatelessWidget {
           final MessageModel lastMessage = chat['lastMessage'];
           final isRead = lastMessage.isRead;
           final timestamp = lastMessage.timestamp;
+          final String partnerId = chat['partnerId'] ?? '';
+          String partnerName = chat['partnerName'] ?? 'Unknown';
 
           // Format time to HH:MM format
           final timeString = "${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}";
 
-          return ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            leading: CircleAvatar(
-              radius: 28,
-              backgroundColor: theme.dividerColor.withOpacity(0.1),
-              child: Icon(
-                isCompany ? Icons.business_outlined : Icons.person_outline,
-                color: Colors.grey[600],
-                size: 28,
-              ),
-            ),
-            title: Text(
-              chat['partnerName'] ?? 'Unknown',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
-              ),
-            ),
-            subtitle: Text(
-              lastMessage.content,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: isRead ? Colors.grey : theme.colorScheme.onBackground,
-              ),
-            ),
-            trailing: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(timeString, style: theme.textTheme.bodySmall?.copyWith(color: isRead ? Colors.grey : const Color(0xFF2196F3))),
-                const SizedBox(height: 6),
-                if (!isRead) Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFF2196F3), shape: BoxShape.circle)),
-              ],
-            ),
-            onTap: () {
-              // Ready for future integration with ChatDetailScreen
-            },
+          return FutureBuilder<DocumentSnapshot>(
+            // نجلب اسم الشركة بشكل دائم لضمان ظهوره بشكل صحيح وتحديثه لحظياً
+            future: partnerId.isNotEmpty
+                ? FirebaseFirestore.instance.collection(isCompany ? 'Companies' : 'Instructors').doc(partnerId).get()
+                : null,
+            builder: (context, snapshot) {
+              if (snapshot.hasData && snapshot.data != null && snapshot.data!.exists) {
+                final data = snapshot.data!.data() as Map<String, dynamic>?;
+                partnerName = data?['companyName'] ?? data?['name'] ?? data?['fullName'] ?? data?['firstName'] ?? partnerName;
+              }
+
+              return ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                leading: CircleAvatar(
+                  radius: 28,
+                  backgroundColor: theme.dividerColor.withOpacity(0.1),
+                  child: Icon(
+                    isCompany ? Icons.business_outlined : Icons.person_outline,
+                    color: Colors.grey[600],
+                    size: 28,
+                  ),
+                ),
+                title: Text(
+                  partnerName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  lastMessage.content,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: isRead ? Colors.grey : theme.colorScheme.onBackground,
+                  ),
+                ),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(timeString, style: theme.textTheme.bodySmall?.copyWith(color: isRead ? Colors.grey : const Color(0xFF2196F3))),
+                    const SizedBox(height: 6),
+                    if (!isRead) Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFF2196F3), shape: BoxShape.circle)),
+                  ],
+                ),
+                onTap: () {
+                  final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
+                  Get.to(() => const DirectChatScreen(), arguments: {
+                    'companyId': partnerId,
+                    'studentId': currentUserId,
+                    'partnerName': partnerName,
+                  });
+                },
+              );
+            }
           );
         },
       );

@@ -10,6 +10,7 @@ class CompanyApplicationsController extends GetxController {
 
   // Reactive State
   final RxList<ApplicationModel> allApplications = <ApplicationModel>[].obs;
+  final RxMap<String, Map<String, dynamic>> studentDetails = <String, Map<String, dynamic>>{}.obs;
   final RxBool isLoading = true.obs;
 
   // Computed getters to filter the lists automatically based on real-time data
@@ -52,6 +53,7 @@ class CompanyApplicationsController extends GetxController {
       applications.sort((a, b) => b.appliedDate.compareTo(a.appliedDate));
       
       allApplications.assignAll(applications);
+      _fetchStudentDetails(applications);
       isLoading.value = false;
     }, onError: (e) {
       print("Error fetching company applications: $e");
@@ -59,7 +61,40 @@ class CompanyApplicationsController extends GetxController {
     });
   }
 
-  Future<void> updateApplicationStatus(ApplicationModel application, String newStatus) async {
+  Future<void> _fetchStudentDetails(List<ApplicationModel> apps) async {
+    final studentIds = apps.map((a) => a.studentId).where((id) => id.isNotEmpty).toSet().toList();
+    if (studentIds.isEmpty) return;
+
+    try {
+      // جلب بيانات الطالب بشكل دقيق وآمن
+      for (var id in studentIds) {
+        if (studentDetails.containsKey(id)) continue;
+        
+        // البحث في كولكشن Students أولاً
+        var doc = await _firestore.collection('Students').doc(id).get();
+        if (!doc.exists) {
+          // البحث في StudentModel كحل احتياطي
+          doc = await _firestore.collection('StudentModel').doc(id).get();
+        }
+        
+        if (doc.exists && doc.data() != null) {
+          studentDetails[id] = doc.data()!;
+        }
+      }
+    } catch (e) {
+      print('Error fetching student details: $e');
+    }
+  }
+
+  Future<void> acceptApplication(ApplicationModel application) async {
+    await _updateApplicationStatus(application, 'Accepted', 'Application accepted successfully!');
+  }
+
+  Future<void> rejectApplication(ApplicationModel application) async {
+    await _updateApplicationStatus(application, 'Rejected', 'Application rejected.');
+  }
+
+  Future<void> _updateApplicationStatus(ApplicationModel application, String newStatus, String successMessage) async {
     try {
       // 1. Update the status in the Applications collection
       await _firestore.collection('Applications').doc(application.id).update({
@@ -68,13 +103,23 @@ class CompanyApplicationsController extends GetxController {
 
       // 2. Automatically notify the student about the status update
       await _firestore.collection('Notifications').add({
-        'studentId': application.studentId,
+        'userId': application.studentId, // Unified generic receiver ID
+        'studentId': application.studentId, // Kept for backwards compatibility
         'title': 'Application Update',
         'body': 'Your application for "${application.opportunityTitle ?? 'the opportunity'}" has been $newStatus.',
         'createdAt': FieldValue.serverTimestamp(),
         'isRead': false,
         'type': 'application_status',
       });
+
+      // 3. Show success snackbar
+      Get.snackbar(
+        'Success',
+        successMessage,
+        backgroundColor: newStatus == 'Accepted' ? Colors.green : Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     } catch (e) {
       Get.snackbar('Error', 'Failed to update application status: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     }

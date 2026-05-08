@@ -11,6 +11,7 @@ import 'package:edubridge/controllers/applications_controller.dart';
 // تأكد من صحة مسارات هذه الاستدعاءات بناءً على هيكلة مجلداتك
 import 'package:edubridge/screens/student/applications_screen.dart';
 import 'package:edubridge/screens/student/opportunity_details_screen.dart';
+import 'package:edubridge/screens/notifications_screen.dart';
 
 // =============================================================================
 // GetX Controller for Student Home
@@ -54,7 +55,11 @@ class StudentHomeController extends GetxController {
 
   Future<void> _fetchStudentData(String uid) async {
     try {
-      final doc = await _firestore.collection('StudentModel').doc(uid).get();
+      var doc = await _firestore.collection('Students').doc(uid).get();
+      if (!doc.exists) {
+        doc = await _firestore.collection('StudentModel').doc(uid).get();
+      }
+
       if (doc.exists) {
         student.value = StudentModel.fromMap(doc.data()!, doc.id);
       }
@@ -157,6 +162,7 @@ class StudentHomeScreen extends StatelessWidget {
         const SizedBox(width: 16),
         Row(
           children: [
+            const NotificationBell(), // أيقونة الإشعارات
             IconButton(
               icon: const Icon(Icons.language_outlined),
               onPressed: settingsController.toggleLocale,

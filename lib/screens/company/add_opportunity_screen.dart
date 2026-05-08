@@ -15,7 +15,7 @@ class AddOpportunityScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Post New Opportunity'), // Fallback string to unblock build
+        title: Text('post_new_opportunity'.tr),
         centerTitle: true,
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
@@ -32,13 +32,13 @@ class AddOpportunityScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildSectionTitle(theme, 'Opportunity Details'),
+                _buildSectionTitle(theme, 'opportunity_details'.tr),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: controller.titleController,
-                  label: 'Title',
+                  label: 'title'.tr,
                   theme: theme,
-                  validator: (val) => val == null || val.trim().isEmpty ? 'Required field' : null,
+                  validator: (val) => val == null || val.trim().isEmpty ? 'required_field'.tr : null,
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -53,7 +53,7 @@ class AddOpportunityScreen extends StatelessWidget {
                     Expanded(child: _buildDropdown(
                       value: controller.selectedRegion.value,
                       items: controller.saudiRegions,
-                      label: 'Region',
+                      label: 'region'.tr,
                       theme: theme,
                       onChanged: (val) => controller.selectedRegion.value = val,
                     )),
@@ -65,7 +65,7 @@ class AddOpportunityScreen extends StatelessWidget {
                     Expanded(child: _buildDropdown(
                       value: controller.selectedMajor.value,
                       items: controller.majors,
-                      label: 'Major',
+                      label: 'field'.tr,
                       theme: theme,
                       onChanged: (val) => controller.selectedMajor.value = val,
                     )),
@@ -73,7 +73,7 @@ class AddOpportunityScreen extends StatelessWidget {
                     Expanded(child: _buildDropdown(
                       value: controller.selectedType.value,
                       items: controller.types,
-                      label: 'Type',
+                      label: 'type'.tr,
                       theme: theme,
                       onChanged: (val) => controller.selectedType.value = val,
                     )),
@@ -84,18 +84,18 @@ class AddOpportunityScreen extends StatelessWidget {
                   children: [
                     Expanded(child: _buildTextField(
                       controller: controller.durationController,
-                      label: 'Duration', // e.g., "3 Months"
+                      label: 'duration'.tr,
                       theme: theme,
-                      validator: (val) => val == null || val.trim().isEmpty ? 'Required field' : null,
+                      validator: (val) => val == null || val.trim().isEmpty ? 'required_field'.tr : null,
                     )),
                     const SizedBox(width: 16),
                     Expanded(child: _buildTextField(
                       controller: controller.salaryController,
-                      label: 'Salary',
+                      label: 'salary'.tr,
                       theme: theme,
                       keyboardType: TextInputType.number,
                       validator: (val) {
-                        if (val == null || val.trim().isEmpty) return 'Required field';
+                        if (val == null || val.trim().isEmpty) return 'required_field'.tr;
                         if (double.tryParse(val) == null) return 'Numbers only';
                         return null;
                       },
@@ -103,29 +103,29 @@ class AddOpportunityScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                _buildSectionTitle(theme, 'Description'),
+                _buildSectionTitle(theme, 'description'.tr),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: controller.descriptionController,
-                  label: 'Description',
+                  label: 'description'.tr,
                   theme: theme,
                   maxLines: 4,
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Required field';
+                    if (val == null || val.trim().isEmpty) return 'required_field'.tr;
                     if (val.trim().length < 20) return 'Minimum 20 characters required';
                     return null;
                   },
                 ),
                 const SizedBox(height: 24),
-                _buildSectionTitle(theme, 'Requirements'),
+                _buildSectionTitle(theme, 'requirements'.tr),
                 const SizedBox(height: 16),
                 _buildTextField(
                   controller: controller.requirementsController,
-                  label: 'Requirements',
+                  label: 'requirements'.tr,
                   theme: theme,
                   maxLines: 4,
                   validator: (val) {
-                    if (val == null || val.trim().isEmpty) return 'Required field';
+                    if (val == null || val.trim().isEmpty) return 'required_field'.tr;
                     if (val.trim().length < 20) return 'Minimum 20 characters required';
                     return null;
                   },
@@ -146,7 +146,7 @@ class AddOpportunityScreen extends StatelessWidget {
                           width: 24,
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
-                      : const Text('Publish Opportunity', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    : Text('post_new_opportunity'.tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 ),
                 const SizedBox(height: 20),
               ],
@@ -213,7 +213,7 @@ class AddOpportunityScreen extends StatelessWidget {
       value: value,
       items: items.map((item) => DropdownMenuItem(value: item, child: Text(item, overflow: TextOverflow.ellipsis))).toList(),
       onChanged: onChanged,
-      validator: (val) => val == null ? 'Required field' : null,
+      validator: (val) => val == null ? 'required_field'.tr : null,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: label,

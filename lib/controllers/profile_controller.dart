@@ -80,8 +80,10 @@ class ProfileController extends GetxController {
         return;
       }
 
-      // Note: Using 'StudentModel' collection to match existing app logic
-      final docSnapshot = await _firestore.collection('StudentModel').doc(user.uid).get();
+      var docSnapshot = await _firestore.collection('Students').doc(user.uid).get();
+      if (!docSnapshot.exists) {
+        docSnapshot = await _firestore.collection('StudentModel').doc(user.uid).get();
+      }
 
       if (docSnapshot.exists) {
         final student = StudentModel.fromMap(docSnapshot.data()!, docSnapshot.id);
@@ -127,8 +129,12 @@ class ProfileController extends GetxController {
         throw Exception("User not authenticated.");
       }
 
-      // Note: Using 'StudentModel' collection to match existing app logic
-      await _firestore.collection('StudentModel').doc(user.uid).update(updatedData.toMap());
+      final studentDoc = await _firestore.collection('Students').doc(user.uid).get();
+      if (studentDoc.exists) {
+        await _firestore.collection('Students').doc(user.uid).update(updatedData.toMap());
+      } else {
+        await _firestore.collection('StudentModel').doc(user.uid).update(updatedData.toMap());
+      }
 
       // Update local state to reflect changes immediately
       currentStudent.value = updatedData;

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../controllers/opportunities_controller.dart';
 import '../../models/opportunity_model.dart';
 import 'opportunity_details_screen.dart';
+import 'package:edubridge/screens/notifications_screen.dart';
 
 class OpportunitiesScreen extends StatelessWidget {
   const OpportunitiesScreen({super.key});
@@ -18,6 +19,9 @@ class OpportunitiesScreen extends StatelessWidget {
         title: Text('opportunities'.tr),
         centerTitle: true,
         automaticallyImplyLeading: false,
+        actions: const [
+          NotificationBell(),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -91,7 +91,7 @@ class OpportunityDetailsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            "Company Name Placeholder", // Placeholder
+            opportunity.companyName,
             style: theme.textTheme.titleMedium?.copyWith(
               color: Colors.grey,
               fontSize: 16,
@@ -110,10 +110,10 @@ class OpportunityDetailsScreen extends StatelessWidget {
         alignment: WrapAlignment.center,
         children: [
           _buildInfoChip(theme, Icons.location_on_outlined, opportunity.location),
-          _buildInfoChip(theme, Icons.work_outline, "Summer Internship"), // Placeholder
-          _buildInfoChip(theme, Icons.timer_outlined, "3 months"), // Placeholder
-          _buildInfoChip(theme, Icons.attach_money_outlined, "6,000 SAR"), // Placeholder
-          _buildInfoChip(theme, Icons.school_outlined, "Computer Science"), // Placeholder
+          _buildInfoChip(theme, Icons.work_outline, opportunity.type.tr),
+          _buildInfoChip(theme, Icons.timer_outlined, opportunity.duration),
+          _buildInfoChip(theme, Icons.attach_money_outlined, opportunity.salary),
+          _buildInfoChip(theme, Icons.school_outlined, opportunity.major.tr),
         ],
       ),
     );
@@ -172,7 +172,7 @@ class OpportunityDetailsScreen extends StatelessWidget {
         onPressed: () {
           controller.submitApplication(
             opportunityId: opportunity.id,
-            companyId: 'placeholder_company_id', // Note: Add companyId to OpportunityModel to pass real ID
+            companyId: opportunity.companyId, 
             opportunityTitle: opportunity.title,
           );
         },
