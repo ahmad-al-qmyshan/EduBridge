@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'otp_verification_screen.dart';
 
 // =============================================================================
 // GetX Controller for Company Signup Logic
@@ -22,61 +23,81 @@ class SignupCompanyController extends GetxController {
   final isLoading = false.obs;
   final obscurePassword = true.obs;
 
+  final RxDouble passwordStrength = 0.0.obs;
+  final RxString strengthLabel = ''.obs;
+
   void togglePasswordVisibility() {
     obscurePassword.value = !obscurePassword.value;
+  }
+
+  void checkPasswordStrength(String value) {
+    double strength = 0.0;
+    if (value.length >= 8) strength += 0.25;
+    if (value.contains(RegExp(r'[A-Z]'))) strength += 0.25;
+    if (value.contains(RegExp(r'[0-9]'))) strength += 0.25;
+    if (value.contains(RegExp(r'[^a-zA-Z0-9]'))) strength += 0.25;
+
+    passwordStrength.value = strength;
+
+    if (strength < 0.5) {
+      strengthLabel.value = 'strength_weak'.tr;
+    } else if (strength < 1.0) {
+      strengthLabel.value = 'strength_medium'.tr;
+    } else {
+      strengthLabel.value = 'strength_strong'.tr;
+    }
   }
 
   Future<void> registerCompany() async {
     if (!formKey.currentState!.validate()) return;
     
-    isLoading.value = true;
+    final String password = passwordController.text;
+    final bool hasMinLength = password.length >= 8;
+    final bool hasUppercase = RegExp(r'[A-Z]').hasMatch(password);
+    final bool hasLowercase = RegExp(r'[a-z]').hasMatch(password);
+    final bool hasNumber = RegExp(r'[0-9]').hasMatch(password);
+    final bool hasSpecialChar = RegExp(r'[^a-zA-Z0-9]').hasMatch(password);
+
+    if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber || !hasSpecialChar) {
+      Get.snackbar(
+        'error'.tr,
+        'password_requirements'.tr,
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return; 
+    }
+
+    final companyData = {
+      'id': '',
+      'registrationNumber': registrationNumberController.text.trim(),
+      'name': nameController.text.trim(),
+      'companyName': nameController.text.trim(),
+      'city': cityController.text.trim(),
+      'email': emailController.text.trim(),
+      'sector': sectorController.text.trim(),
+      'description': '',
+      'websiteUrl': '',
+      'googleMapsUrl': '',
+      'isActive': true,
+    };
 
     try {
-      // 1. Authenticate
-      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+      isLoading.value = true;
+      UserCredential userCred = await _auth.createUserWithEmailAndPassword(
         email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+        password: password,
       );
-
-      final String uid = userCredential.user!.uid;
-
-      // 2. Save strictly matching the CompanyModel schema
-      await _firestore.collection('Companies').doc(uid).set({
-        'id': uid,
-        'registrationNumber': registrationNumberController.text.trim(),
-        'name': nameController.text.trim(),
-        'city': cityController.text.trim(),
-        'email': emailController.text.trim(),
-        'sector': sectorController.text.trim(),
-        'googleMapsUrl': '', // Default empty string
-      });
-
-      // 3. Success Routing
-      Get.snackbar(
-        "Success",
-        "Company account created successfully!",
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      Get.offAllNamed('/home_company'); 
-
+      String uid = userCred.user!.uid;
+      companyData['id'] = uid;
+      
+      await _firestore.collection('Companies').doc(uid).set(companyData);
+      Get.offAllNamed('/company_wrapper');
     } on FirebaseAuthException catch (e) {
-      Get.snackbar(
-        "Registration Failed",
-        e.message ?? "An error occurred during registration.",
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Get.snackbar('error'.tr, e.message ?? 'An error occurred', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
-      Get.snackbar(
-        "Error",
-        e.toString(),
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      Get.snackbar('error'.tr, e.toString(), backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } finally {
       isLoading.value = false;
     }
@@ -183,6 +204,7 @@ class SignupCompanyScreen extends StatelessWidget {
                 Obx(() => TextFormField(
                   controller: controller.passwordController,
                   obscureText: controller.obscurePassword.value,
+                  onChanged: controller.checkPasswordStrength,
                   decoration: _inputDecoration('password'.tr, Icons.lock_outline, theme).copyWith(
                     suffixIcon: IconButton(
                       icon: Icon(controller.obscurePassword.value ? Icons.visibility_off : Icons.visibility),

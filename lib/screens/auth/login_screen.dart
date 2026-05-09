@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -61,38 +62,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
       // 2. التوجيه الذكي (فحص نوع المستخدم)
       // أ) هل هو طالب؟
-      var studentDoc = await FirebaseFirestore.instance.collection('Students').doc(uid).get();
-      if (!studentDoc.exists) {
-        studentDoc = await FirebaseFirestore.instance.collection('StudentModel').doc(uid).get();
-      }
-      if (!studentDoc.exists) {
-        studentDoc = await FirebaseFirestore.instance.collection('students').doc(uid).get();
-      }
-
+      final studentDoc = await FirebaseFirestore.instance.collection('Students').doc(uid).get();
       if (studentDoc.exists) {
         Get.offAllNamed('/home_student');
         return;
       }
 
       // ب) هل هي شركة؟
-      var companyDoc = await FirebaseFirestore.instance.collection('Companies').doc(uid).get();
-      if (!companyDoc.exists) {
-        companyDoc = await FirebaseFirestore.instance.collection('CompanyModel').doc(uid).get();
-      }
-      if (!companyDoc.exists) {
-        companyDoc = await FirebaseFirestore.instance.collection('companies').doc(uid).get();
-      }
-
+      final companyDoc = await FirebaseFirestore.instance.collection('Companies').doc(uid).get();
       if (companyDoc.exists) {
         Get.offAllNamed('/company_wrapper');
         return;
       }
 
       // ج) هل هو مشرف أكاديمي؟
-      var instructorDoc = await FirebaseFirestore.instance.collection('Instructors').doc(uid).get();
-      if (!instructorDoc.exists) {
-        instructorDoc = await FirebaseFirestore.instance.collection('InstructorModel').doc(uid).get();
-      }
+      final instructorDoc = await FirebaseFirestore.instance.collection('Instructors').doc(uid).get();
       if (instructorDoc.exists) {
         Get.offAllNamed('/instructor_wrapper');
         return;
@@ -205,9 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
-                    onPressed: () {
-                      // يمكن إضافة شاشة استعادة كلمة المرور لاحقاً
-                    },
+                    onPressed: () => Get.to(() => const ForgotPasswordScreen()),
                     child: const Text(
                       "نسيت كلمة المرور؟",
                       style: TextStyle(color: Colors.grey),

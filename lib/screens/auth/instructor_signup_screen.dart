@@ -117,9 +117,10 @@ class InstructorSignupScreen extends StatelessWidget {
                   controller: controller.passwordController,
                   obscureText: true,
                   decoration: _uiKitDecoration('password'.tr, Icons.lock_outline),
+                  onChanged: controller.checkPasswordStrength,
                   validator: (val) => (val == null || val.length < 6) ? 'password_too_short'.tr : null,
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 24),
                 Obx(() => ElevatedButton(
                   onPressed: controller.isLoading.value ? null : controller.signUp,
                   style: ElevatedButton.styleFrom(

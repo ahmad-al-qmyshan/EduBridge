@@ -251,6 +251,25 @@ class AppTranslations extends Translations {
           'pending_reviews': 'Pending Review',
           'completed_interns': 'Completed Interns',
           'current_interns': 'Current Interns',
+          
+          // Password & Forgot Password
+          'password_requirements': 'Password must be at least 8 characters, include an uppercase letter, a number, and a special character.',
+          'strength_weak': 'Weak',
+          'strength_medium': 'Medium',
+          'strength_strong': 'Strong',
+          'forgot_password_title': 'Forgot Password?',
+          'forgot_password_subtitle': 'Enter your registered email to receive a password reset link.',
+          'send_reset_link': 'Send Reset Link',
+          'reset_link_sent': 'Password reset link sent to your email.',
+
+          // OTP Verification
+          'verify_email': 'Verify Your Email',
+          'otp_sent': 'A 6-digit code has been sent to your email.',
+          'enter_otp': 'Enter OTP Code',
+          'verify_now': 'Verify and Create Account',
+          'resend_code': 'Resend Code',
+          'invalid_otp': 'Invalid or expired OTP code. Please try again.',
+          'otp_verified': 'Email verified successfully!',
         },
         'ar_SA': {
           // Welcome Screen
@@ -500,6 +519,25 @@ class AppTranslations extends Translations {
           'pending_reviews': 'قيد المراجعة',
           'completed_interns': 'أكملوا التدريب',
           'current_interns': 'قيد التدريب',
+          
+          // Password & Forgot Password
+          'password_requirements': 'يجب أن لا تقل كلمة المرور عن 8 خانات، وتحتوي على حرف كبير، رقم، ورمز مميز.',
+          'strength_weak': 'ضعيفة',
+          'strength_medium': 'متوسطة',
+          'strength_strong': 'قوية',
+          'forgot_password_title': 'نسيت كلمة المرور؟',
+          'forgot_password_subtitle': 'أدخل بريدك الإلكتروني المسجل لتلقي رابط استعادة كلمة المرور.',
+          'send_reset_link': 'إرسال رابط الاستعادة',
+          'reset_link_sent': 'تم إرسال رابط استعادة كلمة المرور إلى بريدك.',
+
+          // OTP Verification
+          'verify_email': 'التحقق من البريد الإلكتروني',
+          'otp_sent': 'تم إرسال رمز مكون من 6 أرقام إلى بريدك الإلكتروني.',
+          'enter_otp': 'أدخل رمز التحقق',
+          'verify_now': 'تحقق وإنشاء الحساب',
+          'resend_code': 'إعادة إرسال الرمز',
+          'invalid_otp': 'الرمز غير صحيح أو منتهي الصلاحية. حاول مجدداً.',
+          'otp_verified': 'تم التحقق من البريد بنجاح!',
         }
       };
 }
