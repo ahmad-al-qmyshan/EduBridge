@@ -19,6 +19,7 @@ class StudentModel {
   final String linkedInUrl;
   final String cvUrl; 
   final int profileCompleteness;
+  final String? instructorId; // Relational tracking for Instructor
 
   StudentModel({
     required this.id,
@@ -39,6 +40,7 @@ class StudentModel {
     this.linkedInUrl = '',
     this.cvUrl = '',
     this.profileCompleteness = 0,
+    this.instructorId,
   });
 
   // دالة لتحويل البيانات القادمة من Firestore (Map) إلى كائن (Model)
@@ -63,6 +65,7 @@ class StudentModel {
       linkedInUrl: data['linkedInUrl']?.toString() ?? '',
       cvUrl: data['cvUrl']?.toString() ?? data['resumeUrl']?.toString() ?? '', 
       profileCompleteness: (data['profileCompleteness'] ?? 0).toInt(),
+      instructorId: data['instructorId']?.toString(),
     );
   }
 
@@ -87,6 +90,7 @@ class StudentModel {
       'linkedInUrl': linkedInUrl,
       'cvUrl': cvUrl,
       'profileCompleteness': profileCompleteness,
+      'instructorId': instructorId,
     };
   }
 

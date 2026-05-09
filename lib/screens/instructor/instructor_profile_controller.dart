@@ -2,13 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../models/instructor_model.dart';
 
 class InstructorProfileController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // Reactive State
-  final Rx<Map<String, dynamic>?> instructorData = Rx<Map<String, dynamic>?>(null);
+  final Rx<InstructorModel?> instructorData = Rx<InstructorModel?>(null);
   final RxBool isLoading = true.obs;
 
   @override
@@ -30,12 +31,12 @@ class InstructorProfileController extends GetxController {
       final doc = await _firestore.collection('Instructors').doc(user.uid).get();
       
       if (doc.exists && doc.data() != null) {
-        instructorData.value = doc.data();
+        instructorData.value = InstructorModel.fromMap(doc.data()!, doc.id);
       } else {
         // Fallback: Check if stored in 'InstructorModel' like other roles
         final fallbackDoc = await _firestore.collection('InstructorModel').doc(user.uid).get();
         if (fallbackDoc.exists && fallbackDoc.data() != null) {
-          instructorData.value = fallbackDoc.data();
+          instructorData.value = InstructorModel.fromMap(fallbackDoc.data()!, fallbackDoc.id);
         }
       }
     } catch (e) {

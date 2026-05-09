@@ -29,6 +29,9 @@ class ApplicationsScreen extends StatelessWidget {
           _buildFilterTabs(theme, controller),
           const SizedBox(height: 24),
           
+          // Instructor Requests Section
+          _buildInstructorRequestsSection(theme, controller),
+
           // Body Section: List or Empty State
           Expanded(
             child: Obx(() {
@@ -49,6 +52,71 @@ class ApplicationsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildInstructorRequestsSection(ThemeData theme, ApplicationsController controller) {
+    return Obx(() {
+      if (controller.pendingInstructorRequests.isEmpty) return const SizedBox.shrink();
+      
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: controller.pendingInstructorRequests.map((req) {
+          final String instructorName = req['instructorName'] ?? 'Instructor';
+          final String requestId = req['id'] ?? '';
+          final String instructorId = req['instructorId'] ?? '';
+
+          return Card(
+            margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+            color: const Color(0xFF2196F3).withOpacity(0.05),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: const Color(0xFF2196F3).withOpacity(0.3)),
+            ),
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.person_add_alt_1_outlined, color: Color(0xFF2196F3)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '${'instructor_request'.tr} ($instructorName)',
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => controller.declineInstructorRequest(requestId),
+                          style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent, side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+                          child: Text('decline'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => controller.acceptInstructorRequest(requestId, instructorId),
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2196F3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), elevation: 0),
+                          child: Text('accept'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
+      );
+    });
   }
 
   /// Builds the individual card for an application in the list.

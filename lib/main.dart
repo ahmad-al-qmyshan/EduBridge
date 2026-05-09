@@ -9,7 +9,8 @@ import 'screens/student/main_wrapper.dart';
 import 'screens/company/home_company_screen.dart';
 import 'screens/instructor/home_instructor_screen.dart';
 import 'screens/company/main_wrapper_company.dart';
-import 'screens/instructor/instructor_main_wrapper.dart';
+import 'screens/company/company_applications_screen.dart';
+import 'package:edubridge/instructor_main_wrapper.dart';
 import 'controllers/settings_controller.dart';
 
 // 1. السطر الجديد المهم جداً لاستدعاء إعدادات الفايربيس
@@ -56,6 +57,7 @@ class EduBridgeApp extends StatelessWidget {
         GetPage(name: '/home_company', page: () => const HomeCompanyScreen()),
         GetPage(name: '/home_instructor', page: () => const HomeInstructorScreen()),
         GetPage(name: '/company_wrapper', page: () => const MainWrapperCompany()),
+        GetPage(name: '/company_applications', page: () => const CompanyApplicationsScreen()),
         GetPage(name: '/instructor_wrapper', page: () => const InstructorMainWrapper()),
       ],
     );

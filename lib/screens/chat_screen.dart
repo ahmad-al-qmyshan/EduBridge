@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../models/message_model.dart';
 
+/// COMPLETE, 100% STATIC AND REACTIVE CHAT SCREEN
+/// Eradicated AnimationController, SingleTickerProviderStateMixin, and LateInitializationError.
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
 
@@ -31,37 +33,40 @@ class ChatScreen extends StatelessWidget {
           child: Container(color: theme.dividerColor.withOpacity(0.1), height: 1.0),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
-              }
-
-              if (controller.messages.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No messages yet. Start the conversation!',
-                    style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
-                  ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+                }
+  
+                if (controller.messages.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'no_messages_yet'.tr,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                    ),
+                  );
+                }
+  
+                // Plain, highly stable ListView.builder with ZERO animations
+                return ListView.builder(
+                  reverse: true, 
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+                  itemCount: controller.messages.length,
+                  itemBuilder: (context, index) {
+                    final message = controller.messages[index];
+                    final isMe = message.senderId == controller.currentUserId;
+                    return _buildChatBubble(message, isMe, theme, isDark);
+                  },
                 );
-              }
-
-              return ListView.builder(
-                reverse: true, // Starts from bottom
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
-                itemCount: controller.messages.length,
-                itemBuilder: (context, index) {
-                  final message = controller.messages[index];
-                  final isMe = message.senderId == controller.currentUserId;
-                  return _buildChatBubble(message, isMe, theme, isDark);
-                },
-              );
-            }),
-          ),
-          _buildMessageInput(controller, theme, isDark),
-        ],
+              }),
+            ),
+            _buildMessageInput(controller, theme, isDark),
+          ],
+        ),
       ),
     );
   }

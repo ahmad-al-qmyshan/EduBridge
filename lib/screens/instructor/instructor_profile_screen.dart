@@ -2,6 +2,7 @@ import 'package:edubridge/screens/instructor/instructor_profile_controller.dart'
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/settings_controller.dart';
+import 'edit_instructor_profile_screen.dart';
 
 class InstructorProfileScreen extends StatelessWidget {
   const InstructorProfileScreen({super.key});
@@ -9,17 +10,36 @@ class InstructorProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(InstructorProfileController());
-    // We use the global SettingsController for accurate theme/locale toggling
     final settingsController = Get.find<SettingsController>();
     final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text('profile'.tr == 'profile' ? 'Profile' : 'profile'.tr),
+        title: Text('profile'.tr),
         centerTitle: true,
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.language_outlined),
+            onPressed: settingsController.toggleLocale,
+          ),
+          Obx(() => IconButton(
+                icon: Icon(
+                  settingsController.isDarkMode.value
+                      ? Icons.light_mode_outlined
+                      : Icons.dark_mode_outlined,
+                ),
+                onPressed: settingsController.toggleTheme,
+              )),
+          IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () {
+              Get.to(() => const EditInstructorProfileScreen());
+            },
+          ),
+        ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -31,10 +51,11 @@ class InstructorProfileScreen extends StatelessWidget {
           return const Center(child: Text("Instructor data not found."));
         }
 
-        // Safely extract data, handling potential missing fields
-        final String name = "${data['firstName'] ?? ''} ${data['lastName'] ?? ''}".trim();
-        final String email = data['email'] ?? 'No email provided';
-        final String department = data['department'] ?? data['faculty'] ?? data['university_faculty'] ?? 'Department not specified';
+        final String name = data.fullName.isNotEmpty ? data.fullName : 'Unknown Instructor';
+        final String email = data.email.isNotEmpty ? data.email : 'not_specified'.tr;
+        final String major = data.major.isNotEmpty ? data.major : 'not_specified'.tr;
+        final String department = data.department.isNotEmpty ? data.department : 'not_specified'.tr;
+        final String phone = data.phone.isNotEmpty ? data.phone : 'not_specified'.tr;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -44,9 +65,22 @@ class InstructorProfileScreen extends StatelessWidget {
               const SizedBox(height: 20),
               _buildHeader(theme, name, department),
               const SizedBox(height: 32),
-              _buildInfoSection(theme, email, department),
+              _buildInfoSection(theme, email, major, department, phone),
               const SizedBox(height: 40),
-              _buildActionButtons(theme, controller, settingsController),
+              
+              OutlinedButton.icon(
+                onPressed: controller.logout,
+                icon: const Icon(Icons.logout, color: Colors.redAccent),
+                label: Text(
+                  'logout'.tr,
+                  style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Colors.redAccent),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  minimumSize: const Size.fromHeight(55),
+                ),
+              ),
               const SizedBox(height: 20),
             ],
           ),
@@ -65,7 +99,7 @@ class InstructorProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          name.isNotEmpty ? name : 'Unknown Instructor',
+          name,
           style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
@@ -79,74 +113,49 @@ class InstructorProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoSection(ThemeData theme, String email, String department) {
+  Widget _buildInfoSection(ThemeData theme, String email, String major, String department, String phone) {
     return Container(
       decoration: BoxDecoration(
         color: theme.cardColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: theme.dividerColor.withOpacity(0.1)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Column(
         children: [
-          _buildInfoTile(theme, Icons.email_outlined, 'email'.tr == 'email' ? 'Email' : 'email'.tr, email),
-          const Divider(height: 1),
-          _buildInfoTile(theme, Icons.account_balance_outlined, 'Department / Faculty', department),
+          _buildInfoTile(theme, Icons.email_outlined, 'email'.tr, email),
+          Divider(height: 1, color: theme.dividerColor.withOpacity(0.1)),
+          _buildInfoTile(theme, Icons.school_outlined, 'major'.tr, major),
+          Divider(height: 1, color: theme.dividerColor.withOpacity(0.1)),
+          _buildInfoTile(theme, Icons.account_balance_outlined, 'department'.tr, department),
+          Divider(height: 1, color: theme.dividerColor.withOpacity(0.1)),
+          _buildInfoTile(theme, Icons.phone_outlined, 'phone_number'.tr, phone, isLtr: true),
         ],
       ),
     );
   }
 
-  Widget _buildInfoTile(ThemeData theme, IconData icon, String title, String value) {
+  Widget _buildInfoTile(ThemeData theme, IconData icon, String title, String value, {bool isLtr = false}) {
     return ListTile(
-      leading: Icon(icon, color: Colors.grey[600]),
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF2196F3).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, color: const Color(0xFF2196F3), size: 20),
+      ),
       title: Text(title, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600])),
-      subtitle: Text(value.isNotEmpty ? value : 'Not provided', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-    );
-  }
-
-  Widget _buildActionButtons(ThemeData theme, InstructorProfileController controller, SettingsController settingsController) {
-    return Column(
-      children: [
-        _buildPillButton(
-          icon: Icons.brightness_6_outlined,
-          label: 'theme'.tr == 'theme' ? 'Toggle Theme' : 'theme'.tr,
-          onPressed: settingsController.toggleTheme,
-        ),
-        const SizedBox(height: 16),
-        _buildPillButton(
-          icon: Icons.language_outlined,
-          label: 'language'.tr == 'language' ? 'Toggle Language' : 'language'.tr,
-          onPressed: settingsController.toggleLocale,
-        ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
-          onPressed: controller.logout,
-          icon: const Icon(Icons.logout, color: Colors.redAccent),
-          label: Text(
-            'logout'.tr == 'logout' ? 'Logout' : 'logout'.tr,
-            style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Colors.redAccent),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-            minimumSize: const Size.fromHeight(55),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPillButton({required IconData icon, required String label, required VoidCallback onPressed}) {
-    return ElevatedButton.icon(
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF2196F3),
-        foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(55),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-        elevation: 0,
+      subtitle: Text(
+        value,
+        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+        textDirection: isLtr ? TextDirection.ltr : null,
       ),
     );
   }

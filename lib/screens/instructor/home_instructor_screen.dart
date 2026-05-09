@@ -93,7 +93,7 @@ class HomeInstructorScreen extends StatelessWidget {
                 // Greeting Header using fetched database model
                 Text(
                   currentInstructor != null
-                      ? "Welcome, Dr. ${currentInstructor.lastName} 👨‍🏫"
+                      ? "Welcome, Dr. ${currentInstructor.name} 👨‍🏫"
                       : "Instructor Dashboard 👨‍🏫",
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,

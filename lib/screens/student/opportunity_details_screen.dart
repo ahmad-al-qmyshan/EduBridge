@@ -122,6 +122,10 @@ class OpportunityDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildInfoChips(ThemeData theme, OpportunityModel opportunity) {
+    final String parsedDuration = opportunity.duration.isNotEmpty ? opportunity.duration : '24';
+    final int durationValue = int.tryParse(parsedDuration) ?? 24;
+    final String durationText = '$parsedDuration ${durationValue > 1 ? 'months'.tr : 'month_single'.tr}';
+
     return Center(
       child: Wrap(
         spacing: 12.0,
@@ -130,7 +134,7 @@ class OpportunityDetailsScreen extends StatelessWidget {
         children: [
           _buildInfoChip(theme, Icons.location_on_outlined, opportunity.location),
           _buildInfoChip(theme, Icons.work_outline, opportunity.type.tr),
-          _buildInfoChip(theme, Icons.timer_outlined, opportunity.duration),
+          _buildInfoChip(theme, Icons.timer_outlined, durationText),
           _buildInfoChip(theme, Icons.attach_money_outlined, opportunity.salary),
           _buildInfoChip(theme, Icons.school_outlined, opportunity.major.tr),
         ],

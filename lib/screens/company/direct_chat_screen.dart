@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:edubridge/controllers/chat_controller.dart';
 
+/// COMPLETE, 100% STATIC AND REACTIVE DIRECT CHAT SCREEN
+/// Eradicated AnimationController, SingleTickerProviderStateMixin, and LateInitializationError.
 class DirectChatScreen extends StatelessWidget {
   const DirectChatScreen({super.key});
 
@@ -21,53 +23,56 @@ class DirectChatScreen extends StatelessWidget {
         backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Obx(() {
-              if (controller.isLoading.value) {
-                return const Center(child: CircularProgressIndicator(color: primaryColor));
-              }
-              if (controller.messages.isEmpty) {
-                return Center(
-                  child: Text('No messages yet. Say hi!', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
-                );
-              }
-              return ListView.builder(
-                reverse: true, // Messages are fetched in descending order
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                itemCount: controller.messages.length,
-                itemBuilder: (context, index) {
-                  final msg = controller.messages[index];
-                  final isMe = msg.senderId == controller.currentUserId;
-
-                  return Align(
-                    alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: isMe ? primaryColor : theme.cardColor,
-                        borderRadius: BorderRadius.only(
-                          topLeft: const Radius.circular(16),
-                          topRight: const Radius.circular(16),
-                          bottomLeft: Radius.circular(isMe ? 16 : 0),
-                          bottomRight: Radius.circular(isMe ? 0 : 16),
-                        ),
-                        border: isMe ? null : Border.all(color: theme.dividerColor.withOpacity(0.1)),
-                      ),
-                      child: Text(
-                        msg.content,
-                        style: TextStyle(color: isMe ? Colors.white : theme.colorScheme.onSurface),
-                      ),
-                    ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(child: CircularProgressIndicator(color: primaryColor));
+                }
+                if (controller.messages.isEmpty) {
+                  return Center(
+                    child: Text('no_messages_yet'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)),
                   );
-                },
-              );
-            }),
-          ),
-          _buildMessageInput(controller, theme, primaryColor),
-        ],
+                }
+                // Plain, highly stable ListView.builder with ZERO animations
+                return ListView.builder(
+                  reverse: true, 
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  itemCount: controller.messages.length,
+                  itemBuilder: (context, index) {
+                    final msg = controller.messages[index];
+                    final isMe = msg.senderId == controller.currentUserId;
+  
+                    return Align(
+                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: isMe ? primaryColor : theme.cardColor,
+                          borderRadius: BorderRadius.only(
+                            topLeft: const Radius.circular(16),
+                            topRight: const Radius.circular(16),
+                            bottomLeft: Radius.circular(isMe ? 16 : 0),
+                            bottomRight: Radius.circular(isMe ? 0 : 16),
+                          ),
+                          border: isMe ? null : Border.all(color: theme.dividerColor.withOpacity(0.1)),
+                        ),
+                        child: Text(
+                          msg.content,
+                          style: TextStyle(color: isMe ? Colors.white : theme.colorScheme.onSurface),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }),
+            ),
+            _buildMessageInput(controller, theme, primaryColor),
+          ],
+        ),
       ),
     );
   }

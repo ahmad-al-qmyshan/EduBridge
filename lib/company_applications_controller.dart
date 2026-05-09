@@ -15,23 +15,32 @@ class CompanyApplicationsController extends GetxController {
   final RxMap<String, Map<String, dynamic>> studentDetails = <String, Map<String, dynamic>>{}.obs;
   final RxBool isLoading = true.obs;
 
+  final RxInt selectedStatusIndex = 0.obs;
+
   // Computed getters to filter the lists automatically based on real-time data
-  List<ApplicationModel> get pendingApplications => allApplications
+  List<ApplicationModel> get pendingApps => allApplications
       .where((a) => a.status == 'Pending' || a.status == 'قيد المراجعة')
       .toList();
 
-  List<ApplicationModel> get acceptedApplications => allApplications
-      .where((a) => a.status == 'Accepted' || a.status == 'مقبول' || a.status == 'Completed' || a.status == 'Reviewed')
+  List<ApplicationModel> get currentInterns => allApplications
+      .where((a) => a.status == 'Accepted' || a.status == 'مقبول')
       .toList();
 
-  List<ApplicationModel> get rejectedApplications => allApplications
-      .where((a) => a.status == 'Rejected' || a.status == 'مرفوض')
+  List<ApplicationModel> get completedInterns => allApplications
+      .where((a) => a.status == 'Completed' || a.status == 'Reviewed')
       .toList();
 
   @override
   void onInit() {
     super.onInit();
+    if (Get.arguments != null && Get.arguments is int) {
+      selectedStatusIndex.value = Get.arguments as int;
+    }
     _listenToCompanyApplications();
+  }
+
+  void changeTab(int index) {
+    selectedStatusIndex.value = index;
   }
 
   void _listenToCompanyApplications() {

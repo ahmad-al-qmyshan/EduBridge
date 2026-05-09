@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../models/instructor_model.dart';
 import '../models/student_model.dart';
 
 class ProfileController extends GetxController {
@@ -236,6 +237,7 @@ class ProfileController extends GetxController {
       linkedInUrl: linkedInController.text.trim(),
       cvUrl: cvController.text.trim(),
       profileCompleteness: current.profileCompleteness,
+      instructorId: current.instructorId, // Prevent direct assignment, wait for request approval
     );
 
     await updateUserProfile(updatedStudent);

@@ -88,7 +88,17 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      // ج) الحساب موجود في Auth لكن غير موجود في Firestore
+      // ج) هل هو مشرف أكاديمي؟
+      var instructorDoc = await FirebaseFirestore.instance.collection('Instructors').doc(uid).get();
+      if (!instructorDoc.exists) {
+        instructorDoc = await FirebaseFirestore.instance.collection('InstructorModel').doc(uid).get();
+      }
+      if (instructorDoc.exists) {
+        Get.offAllNamed('/instructor_wrapper');
+        return;
+      }
+
+      // د) الحساب موجود في Auth لكن غير موجود في Firestore
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("لم يتم العثور على بيانات الحساب في قاعدة البيانات."), backgroundColor: Colors.red),

@@ -160,7 +160,7 @@ class CompanyProfileScreen extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.language_outlined, size: 20),
-            label: const Text("Website"),
+          label: Text('website'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2196F3),
               foregroundColor: Colors.white,
@@ -186,7 +186,7 @@ class CompanyProfileScreen extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.map_outlined, size: 20),
-            label: const Text("Google Maps"),
+          label: Text('google_maps'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF2196F3),
               foregroundColor: Colors.white,

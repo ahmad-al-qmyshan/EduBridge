@@ -19,17 +19,20 @@ class DirectChatController extends GetxController {
   void onInit() {
     super.onInit();
     
-    // Extracting arguments passed when navigating to the ChatScreen
     final args = Get.arguments as Map<String, dynamic>?;
-    final companyId = args?['companyId'] ?? '';
-    final studentId = args?['studentId'] ?? '';
-
     currentUserId = _auth.currentUser?.uid ?? '';
-    
-    // Determine the receiver based on who is currently logged in.
-    // If the logged-in user is the student, the receiver is the company (and vice versa).
-    receiverId = (currentUserId == studentId) ? companyId : studentId;
 
+    // New generic way to get receiverId, which is preferred
+    receiverId = args?['receiverId'] ?? '';
+
+    // Fallback for old argument style for backward compatibility
+    if (receiverId.isEmpty) {
+      final companyOrInstructorId = args?['companyId'] ?? '';
+      final studentId = args?['studentId'] ?? '';
+      // Determine the receiver based on who is currently logged in.
+      receiverId = (currentUserId == studentId) ? companyOrInstructorId : studentId;
+    }
+    
     if (currentUserId.isNotEmpty && receiverId.isNotEmpty) {
       listenToMessages();
     } else {
@@ -44,44 +47,43 @@ class DirectChatController extends GetxController {
     super.onClose();
   }
 
+  /// 100% Symmetric Chat Room ID Generator
+  String getChatRoomId(String id1, String id2) {
+    if (id1.compareTo(id2) > 0) {
+      return '${id1}_$id2';
+    } else {
+      return '${id2}_$id1';
+    }
+  }
+
   /// Creates a real-time listener for messages exclusively between these two participants.
   void listenToMessages() {
-    _firestore
-        .collection('Messages')
-        .where(Filter.or(
-          Filter.and(
-            Filter('senderId', isEqualTo: currentUserId),
-            Filter('receiverId', isEqualTo: receiverId),
-          ),
-          Filter.and(
-            Filter('senderId', isEqualTo: receiverId),
-            Filter('receiverId', isEqualTo: currentUserId),
-          ),
-        ))
-        .orderBy('timestamp', descending: true)
-        .snapshots()
-        .listen((snapshot) {
-      
-      final List<MessageModel> loadedMessages = [];
+    final Map<String, MessageModel> localMessagesMap = {};
+    
+    void processSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
       for (var doc in snapshot.docs) {
         try {
           final data = doc.data();
-          // حل مشكلة (Pending Writes) عندما يكون الوقت فارغاً محلياً قبل اعتماده من السيرفر
           if (data['timestamp'] == null) {
             data['timestamp'] = Timestamp.now(); 
           }
-          loadedMessages.add(MessageModel.fromMap(data, doc.id));
+          localMessagesMap[doc.id] = MessageModel.fromMap(data, doc.id);
         } catch (e) {
           debugPrint("Error parsing message: $e");
         }
       }
-
+      
+      final loadedMessages = localMessagesMap.values.toList();
+      loadedMessages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
       messages.value = loadedMessages;
       isLoading.value = false;
-    }, onError: (e) {
-      isLoading.value = false;
-      print("Real-time Chat Sync Error: $e");
-    });
+    }
+
+    // الاستماع الموحد للرسائل باستخدام المعرف المتماثل
+    final String roomId = getChatRoomId(currentUserId, receiverId);
+    _firestore.collection('Messages')
+      .where('chatRoomId', isEqualTo: roomId)
+      .snapshots().listen(processSnapshot, onError: (e) => print("Sync Error: $e"));
   }
 
   Future<void> sendMessage() async {
@@ -104,7 +106,11 @@ class DirectChatController extends GetxController {
       // التحديث المباشر للواجهة (Optimistic Update) لتظهر الرسالة صاروخياً
       messages.insert(0, newMessage);
 
-      await docRef.set(newMessage.toMap());
+      // إضافة المعرف المتماثل (chatRoomId) للمستند
+      final Map<String, dynamic> messageData = newMessage.toMap();
+      messageData['chatRoomId'] = getChatRoomId(currentUserId, receiverId);
+
+      await docRef.set(messageData);
     } catch (e) {
       Get.snackbar('Error', 'Failed to send message: $e',
           snackPosition: SnackPosition.BOTTOM,

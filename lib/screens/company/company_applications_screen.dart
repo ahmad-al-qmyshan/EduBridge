@@ -12,54 +12,52 @@ class CompanyApplicationsScreen extends StatelessWidget {
     final controller = Get.put(CompanyApplicationsController());
     final theme = Theme.of(context);
 
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Text('Applications'),
+          title: Text('applications_title'.tr, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2196F3))),
           centerTitle: true,
           backgroundColor: theme.scaffoldBackgroundColor,
           elevation: 0,
         ),
-        body: Builder(
-          builder: (context) {
-            final tabController = DefaultTabController.of(context);
-            return Column(
-              children: [
-                const SizedBox(height: 16),
-                _buildFilterTabs(theme, controller, tabController),
-                const SizedBox(height: 24),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      _buildTabContent(theme, controller, isPending: true),
-                      _buildTabContent(theme, controller, isAccepted: true),
-                      _buildTabContent(theme, controller, isRejected: true),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          }
+        body: Column(
+          children: [
+            _buildFilterChips(theme, controller),
+            const SizedBox(height: 12),
+            Expanded(
+              child: _buildContent(theme, controller),
+            ),
+          ],
         ),
-      ),
     );
   }
 
-  Widget _buildTabContent(ThemeData theme, CompanyApplicationsController controller, {bool isPending = false, bool isAccepted = false, bool isRejected = false}) {
+  Widget _buildContent(ThemeData theme, CompanyApplicationsController controller) {
     return Obx(() {
       if (controller.isLoading.value) {
         return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
       }
 
       List<ApplicationModel> listToDisplay = [];
-      if (isPending) listToDisplay = controller.pendingApplications;
-      if (isAccepted) listToDisplay = controller.acceptedApplications;
-      if (isRejected) listToDisplay = controller.rejectedApplications;
+      String emptyMessage = '';
+      bool isPending = false;
+      bool isAccepted = false;
+
+      if (controller.selectedStatusIndex.value == 0) {
+        listToDisplay = controller.pendingApps;
+        emptyMessage = 'no_pending_applications'.tr;
+        isPending = true;
+      } else if (controller.selectedStatusIndex.value == 1) {
+        listToDisplay = controller.currentInterns;
+        emptyMessage = 'no_students_found'.tr;
+        isAccepted = true;
+      } else {
+        listToDisplay = controller.completedInterns;
+        emptyMessage = 'no_applications_found'.tr;
+      }
 
       if (listToDisplay.isEmpty) {
-        return _buildEmptyState(theme, isPending ? 'No pending applications.' : (isAccepted ? 'No accepted students yet.' : 'No rejected applications.'));
+        return _buildEmptyState(theme, emptyMessage);
       }
 
       return ListView.builder(
@@ -87,6 +85,55 @@ class CompanyApplicationsScreen extends StatelessWidget {
     });
   }
 
+  Widget _buildFilterChips(ThemeData theme, CompanyApplicationsController controller) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+      child: Obx(() => Row(
+        children: [
+          _buildCustomChip(0, 'pending_reviews'.tr, Icons.hourglass_top_outlined, Colors.orange, theme, controller),
+          const SizedBox(width: 12),
+          _buildCustomChip(1, 'current_interns'.tr, Icons.person_outline, const Color(0xFF2196F3), theme, controller),
+          const SizedBox(width: 12),
+          _buildCustomChip(2, 'completed_interns'.tr, Icons.workspace_premium_outlined, const Color(0xFF2196F3), theme, controller),
+        ],
+      )),
+    );
+  }
+
+  Widget _buildCustomChip(int index, String label, IconData icon, Color activeColor, ThemeData theme, CompanyApplicationsController controller) {
+    final isSelected = controller.selectedStatusIndex.value == index;
+    return GestureDetector(
+      onTap: () => controller.changeTab(index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? activeColor.withOpacity(0.15) : theme.cardColor,
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: isSelected ? activeColor : theme.dividerColor.withOpacity(0.2),
+            width: isSelected ? 1.5 : 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20, color: isSelected ? activeColor : Colors.grey),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isSelected ? activeColor : Colors.grey,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyState(ThemeData theme, String message) {
     return Center(
       child: Column(
@@ -102,149 +149,6 @@ class CompanyApplicationsScreen extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFilterTabs(ThemeData theme, CompanyApplicationsController controller, TabController tabController) {
-    return SizedBox(
-      height: 125,
-      child: AnimatedBuilder(
-        animation: tabController,
-        builder: (context, _) {
-          return ListView(
-            clipBehavior: Clip.none,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-            scrollDirection: Axis.horizontal,
-            children: [
-              _buildFilterCard(0, 'tab_in_review'.tr, Icons.hourglass_top_outlined, Colors.orange, theme, controller, tabController),
-              const SizedBox(width: 12),
-              _buildFilterCard(1, 'tab_accepted'.tr, Icons.check_circle_outline, Colors.green, theme, controller, tabController),
-              const SizedBox(width: 12),
-              _buildFilterCard(2, 'tab_rejected'.tr, Icons.cancel_outlined, Colors.red, theme, controller, tabController),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildFilterCard(int tabIndex, String title, IconData icon, Color activeColor, ThemeData theme, CompanyApplicationsController controller, TabController tabController) {
-    final isSelected = tabController.index == tabIndex;
-
-    return Obx(() {
-      int count = 0;
-      if (tabIndex == 0) count = controller.pendingApplications.length;
-      else if (tabIndex == 1) count = controller.acceptedApplications.length;
-      else if (tabIndex == 2) count = controller.rejectedApplications.length;
-
-      return _FilterCardItem(
-        title: title,
-        icon: icon,
-        count: count,
-        isSelected: isSelected,
-        activeColor: activeColor,
-        onTap: () => tabController.animateTo(tabIndex),
-      );
-    });
-  }
-}
-
-class _FilterCardItem extends StatefulWidget {
-  final String title;
-  final IconData icon;
-  final int count;
-  final bool isSelected;
-  final Color activeColor;
-  final VoidCallback onTap;
-
-  const _FilterCardItem({
-    required this.title,
-    required this.icon,
-    required this.count,
-    required this.isSelected,
-    required this.activeColor,
-    required this.onTap,
-  });
-
-  @override
-  State<_FilterCardItem> createState() => _FilterCardItemState();
-}
-
-class _FilterCardItemState extends State<_FilterCardItem> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    
-    final isActive = widget.isSelected;
-    final activeColor = widget.activeColor;
-    final scale = (isActive || _isHovered) ? 1.05 : 1.0;
-    final inactiveTextColor = theme.textTheme.bodyMedium?.color ?? Colors.grey;
-    
-    return MouseRegion(
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: scale,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            width: 105,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isActive ? activeColor.withOpacity(0.2) : theme.cardColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isActive ? activeColor : theme.dividerColor.withOpacity(0.1),
-                width: isActive ? 1.5 : 1.0,
-              ),
-              boxShadow: isActive
-                  ? []
-                  : (_isHovered 
-                      ? [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 4))] 
-                      : [BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 4, offset: const Offset(0, 2))]),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                AnimatedTheme(
-                  data: theme.copyWith(
-                    iconTheme: IconThemeData(color: isActive ? activeColor : inactiveTextColor),
-                  ),
-                  child: Icon(widget.icon, size: 24),
-                ),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  style: theme.textTheme.headlineMedium!.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: isActive ? activeColor : theme.colorScheme.onSurface,
-                  ),
-                  child: Text(widget.count.toString()),
-                ),
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  style: theme.textTheme.bodySmall!.copyWith(
-                    color: isActive ? activeColor : inactiveTextColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  child: Text(widget.title),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -31,9 +31,9 @@ class EditCompanyProfileScreen extends StatelessWidget {
             _buildEditField('company_name'.tr, controller.nameController, theme),
             _buildEditField('city'.tr, controller.cityController, theme),
             _buildEditField('sector'.tr, controller.sectorController, theme),
-            _buildEditField('Google Maps URL', controller.googleMapsUrlController, theme, keyboardType: TextInputType.url),
+            _buildEditField('google_maps'.tr, controller.googleMapsUrlController, theme, keyboardType: TextInputType.url),
             _buildEditField('website'.tr, controller.websiteUrlController, theme, keyboardType: TextInputType.url),
-            _buildEditField('about_company'.tr, controller.descriptionController, theme, maxLines: 4),
+            _buildEditField('company_about'.tr, controller.descriptionController, theme, maxLines: 4),
             
             const SizedBox(height: 40),
             Obx(

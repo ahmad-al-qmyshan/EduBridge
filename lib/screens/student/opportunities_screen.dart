@@ -153,7 +153,9 @@ class OpportunitiesScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Chip(
-                  label: Text(opportunity.type), 
+                  label: Text(opportunity.type == 'Summer Internship' 
+                      ? 'summer_internship'.tr 
+                      : (opportunity.type == 'Cooperative Training' ? 'cooperative_training'.tr : opportunity.type.tr)), 
                   backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
                   labelStyle: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold),
                   padding: EdgeInsets.zero,
@@ -174,7 +176,7 @@ class OpportunitiesScreen extends StatelessWidget {
                 const SizedBox(width: 16),
                 Icon(Icons.access_time_outlined, size: 16, color: Colors.grey),
                 const SizedBox(width: 4),
-                Text(opportunity.duration, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)), 
+                Text('${opportunity.duration} ${int.tryParse(opportunity.duration.toString()) == 1 ? 'month_single'.tr : 'months'.tr}', style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)), 
               ],
             ),
             const Divider(height: 24),

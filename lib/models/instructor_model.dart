@@ -1,11 +1,12 @@
 class InstructorModel {
+  // Instructor fields based on schema
   final String id;
   final String firstName;
   final String fatherName;
   final String lastName;
-  final String university;
-  final String academicId;
   final String email;
+  final String major;
+  final String department;
   final String phone;
 
   InstructorModel({
@@ -13,22 +14,22 @@ class InstructorModel {
     required this.firstName,
     required this.fatherName,
     required this.lastName,
-    required this.university,
-    required this.academicId,
     required this.email,
+    required this.major,
+    required this.department,
     required this.phone,
   });
 
-  factory InstructorModel.fromMap(Map<String, dynamic> data, String documentId) {
+  factory InstructorModel.fromMap(Map<String, dynamic> map, String documentId) {
     return InstructorModel(
       id: documentId,
-      firstName: data['firstName'] ?? '',
-      fatherName: data['fatherName'] ?? '',
-      lastName: data['lastName'] ?? '',
-      university: data['university'] ?? '',
-      academicId: data['academicId'] ?? '',
-      email: data['email'] ?? '',
-      phone: data['phone'] ?? '',
+      firstName: map['firstName'] ?? '',
+      fatherName: map['fatherName'] ?? '',
+      lastName: map['lastName'] ?? '',
+      email: map['email'] ?? '',
+      major: map['major'] ?? '',
+      department: map['department'] ?? '',
+      phone: map['phone'] ?? '',
     );
   }
 
@@ -37,10 +38,15 @@ class InstructorModel {
       'firstName': firstName,
       'fatherName': fatherName,
       'lastName': lastName,
-      'university': university,
-      'academicId': academicId,
+      'fullName': fullName, // Saved for quick display/queries
       'email': email,
+      'major': major,
+      'department': department,
       'phone': phone,
     };
   }
+
+  String get fullName => '$firstName $fatherName $lastName'.trim();
+  // Fallback getter to maintain UI compatibility with existing screens 
+  String get name => fullName; 
 }

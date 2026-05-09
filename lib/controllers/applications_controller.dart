@@ -11,6 +11,9 @@ class ApplicationsController extends GetxController {
   // Dummy data list for now (connect to Firestore later)
   final allApplications = <ApplicationModel>[].obs;
 
+  // Observable list for pending instructor requests
+  final RxList<Map<String, dynamic>> pendingInstructorRequests = <Map<String, dynamic>>[].obs;
+
   final RxBool isLoading = true.obs;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -52,6 +55,30 @@ class ApplicationsController extends GetxController {
     }
 
     fetchApplications();
+    fetchInstructorRequests();
+  }
+
+  // ===========================================================================
+  // Fetch Instructor Requests
+  // ===========================================================================
+  void fetchInstructorRequests() {
+    final User? user = _auth.currentUser;
+    if (user == null) return;
+
+    _firestore
+        .collection('InstructorRequests')
+        .where('studentId', isEqualTo: user.uid)
+        .where('status', isEqualTo: 'Pending')
+        .where('initiatedBy', isEqualTo: 'Instructor')
+        .snapshots()
+        .listen((snapshot) {
+      final requests = snapshot.docs.map((doc) {
+        final data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
+      pendingInstructorRequests.assignAll(requests);
+    }, onError: (e) => print('Error fetching instructor requests: $e'));
   }
 
   // ===========================================================================
@@ -240,6 +267,56 @@ class ApplicationsController extends GetxController {
       Get.snackbar('Success', 'Review submitted successfully!', backgroundColor: Colors.green, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       Get.snackbar('Error', 'Failed to submit review: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
+  // ===========================================================================
+  // Accept / Reject Instructor Requests
+  // ===========================================================================
+  Future<void> acceptInstructorRequest(String requestId, String instructorId) async {
+    try {
+      final User? user = _auth.currentUser;
+      if (user == null) return;
+
+      // 1. Update Request Status to Accepted
+      await _firestore.collection('InstructorRequests').doc(requestId).update({
+        'status': 'Accepted',
+      });
+
+      // 2. Update Student Document with instructorId
+      final studentDoc = await _firestore.collection('Students').doc(user.uid).get();
+      if (studentDoc.exists) {
+        await _firestore.collection('Students').doc(user.uid).update({'instructorId': instructorId});
+      } else {
+        // Fallback for alternate collections
+        final fallbackDoc = await _firestore.collection('StudentModel').doc(user.uid).get();
+        if (fallbackDoc.exists) {
+          await _firestore.collection('StudentModel').doc(user.uid).update({'instructorId': instructorId});
+        }
+        else {
+          final fallbackDoc2 = await _firestore.collection('students').doc(user.uid).get();
+          if (fallbackDoc2.exists) {
+            await _firestore.collection('students').doc(user.uid).update({'instructorId': instructorId});
+          }
+        }
+      }
+
+      Get.snackbar('Success', 'Instructor request accepted!', backgroundColor: Colors.green, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to accept request: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
+  Future<void> declineInstructorRequest(String requestId) async {
+    try {
+      // Update Request Status to Declined
+      await _firestore.collection('InstructorRequests').doc(requestId).update({
+        'status': 'Declined',
+      });
+      
+      Get.snackbar('Notice', 'Instructor request declined.', backgroundColor: Colors.orange, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to decline request: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     }
   }
 }

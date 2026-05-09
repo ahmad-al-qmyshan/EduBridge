@@ -60,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: controller.logout,
                 icon: const Icon(Icons.logout, color: Colors.redAccent),
-                label: const Text("Logout", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                label: Text('logout'.tr, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.redAccent),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -129,14 +129,14 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _buildStatsRow(ThemeData theme, StudentModel student) {
-    String statusText = student.isAvailable ? 'Looking for training' : 'Currently training';
+    String statusText = student.isAvailable ? 'searching_for_internship'.tr : 'accepted_students'.tr;
     return Row(
       children: [
-        _buildStatCard(theme, student.gpa.toStringAsFixed(2), "GPA"),
+        _buildStatCard(theme, student.gpa.toStringAsFixed(2), 'gpa'.tr),
         const SizedBox(width: 12),
-        _buildStatCard(theme, student.universityName, "University"),
+        _buildStatCard(theme, student.universityName, 'university'.tr),
         const SizedBox(width: 12),
-        _buildStatCard(theme, statusText, "Status"),
+        _buildStatCard(theme, statusText, 'status'.tr),
       ],
     );
   }
@@ -189,7 +189,7 @@ class ProfileScreen extends StatelessWidget {
     return _buildSection(
       theme,
       title: 'about'.tr,
-      child: Text(student.about.isNotEmpty ? student.about : 'No about details provided.', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600], height: 1.5)),
+      child: Text(student.about.isNotEmpty ? student.about : 'about_not_updated'.tr, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600], height: 1.5)),
     );
   }
 
@@ -231,7 +231,7 @@ class ProfileScreen extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: student.skills.isEmpty 
-          ? [const Text('No skills listed.')]
+          ? [Text('skills_not_updated'.tr, style: const TextStyle(color: Colors.grey))]
           : student.skills.map((skill) => Chip(
           label: Text(skill),
           backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
@@ -264,7 +264,7 @@ class ProfileScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Profile Completeness", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                Text('profile_completion'.tr, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
               Obx(() => Text("${controller.calculatedCompleteness.value}%", style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3), fontWeight: FontWeight.bold))),
             ],
           ),

@@ -274,7 +274,7 @@ class StudentHomeScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('featured_opportunities'.tr, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Text('latest_opportunities'.tr, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
             TextButton(
               onPressed: () => Get.find<MainWrapperController>().changePage(1), 
               child: Text('see_all'.tr, style: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.bold))
@@ -286,12 +286,13 @@ class StudentHomeScreen extends StatelessWidget {
           if (controller.opportunities.isEmpty) {
             return Center(child: Text('no_opportunities'.tr));
           }
+            final displayList = controller.opportunities.take(3).toList();
           return ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: controller.opportunities.length,
+              itemCount: displayList.length,
             separatorBuilder: (context, index) => const SizedBox(height: 16),
-            itemBuilder: (context, index) => _buildOpportunityCard(theme, controller.opportunities[index]),
+              itemBuilder: (context, index) => _buildOpportunityCard(theme, displayList[index]),
           );
         }),
       ],
@@ -314,7 +315,7 @@ class StudentHomeScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(opp.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              Text("Company Name", style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)), // Placeholder
+              Text(opp.companyName, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey)), 
             ])),
           ]),
           const SizedBox(height: 16),
@@ -325,13 +326,15 @@ class StudentHomeScreen extends StatelessWidget {
             const SizedBox(width: 16),
             Icon(Icons.timer_outlined, color: Colors.grey, size: 16),
             const SizedBox(width: 4),
-            Text("3 Months", style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)), // Placeholder
+            Text('${opp.duration} ${int.tryParse(opp.duration.toString()) == 1 ? 'month_single'.tr : 'months'.tr}', style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey)),
           ]),
           const SizedBox(height: 16),
           Row(children: [
-            _buildChip(theme, "Internship", theme.colorScheme.primary),
-            const SizedBox(width: 8),
-            _buildChip(theme, "Stipend", Colors.green),
+            _buildChip(theme, opp.type == 'Summer Internship' ? 'summer_internship'.tr : (opp.type == 'Cooperative Training' ? 'cooperative_training'.tr : opp.type.tr), theme.colorScheme.primary),
+            if (opp.salary != 'Not specified') ...[
+              const SizedBox(width: 8),
+              _buildChip(theme, opp.salary, Colors.green),
+            ]
           ]),
           const Divider(height: 32),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
