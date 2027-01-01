@@ -3,7 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../models/instructor_model.dart';
-import 'otp_verification_screen.dart';
+import '../../core/password_policy.dart';
 
 class InstructorSignupController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -37,21 +37,13 @@ class InstructorSignupController extends GetxController {
   }
 
   void checkPasswordStrength(String value) {
-    double strength = 0.0;
-    if (value.length >= 8) strength += 0.25;
-    if (value.contains(RegExp(r'[A-Z]'))) strength += 0.25;
-    if (value.contains(RegExp(r'[0-9]'))) strength += 0.25;
-    if (value.contains(RegExp(r'[^a-zA-Z0-9]'))) strength += 0.25;
-
+    final strength = PasswordPolicy.strength(value);
     passwordStrength.value = strength;
-
-    if (strength < 0.5) {
-      strengthLabel.value = 'strength_weak'.tr;
-    } else if (strength < 1.0) {
-      strengthLabel.value = 'strength_medium'.tr;
-    } else {
-      strengthLabel.value = 'strength_strong'.tr;
-    }
+    strengthLabel.value = strength < 0.6
+        ? 'strength_weak'.tr
+        : strength < 1.0
+            ? 'strength_medium'.tr
+            : 'strength_strong'.tr;
   }
 
   Future<void> signUp() async {
@@ -59,20 +51,8 @@ class InstructorSignupController extends GetxController {
 
     // Step 2: Strictly validate the password against the strong RegEx
     final String password = passwordController.text;
-    final bool hasMinLength = password.length >= 8;
-    final bool hasUppercase = RegExp(r'[A-Z]').hasMatch(password);
-    final bool hasLowercase = RegExp(r'[a-z]').hasMatch(password);
-    final bool hasNumber = RegExp(r'[0-9]').hasMatch(password);
-    final bool hasSpecialChar = RegExp(r'[^a-zA-Z0-9]').hasMatch(password);
-
-    if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber || !hasSpecialChar) {
-      Get.snackbar(
-        'error'.tr,
-        'password_requirements'.tr,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    if (!PasswordPolicy.isValid(password)) {
+      Get.snackbar('error'.tr, 'password_requirements'.tr, backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
       return;
     }
 

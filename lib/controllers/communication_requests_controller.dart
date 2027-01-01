@@ -191,7 +191,7 @@ class CommunicationRequestsController extends GetxController {
         'initiatedBy': 'Student', 'createdAt': FieldValue.serverTimestamp(),
       });
 
-      Get.snackbar('success'.tr, 'request_sent_successfully'.tr, backgroundColor: const Color(0xFF2196F3), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('success'.tr, 'request_sent_successfully'.tr, backgroundColor: const Color(0xFF6D28D9), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       Get.snackbar('error'.tr, 'Failed to send request: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } finally {

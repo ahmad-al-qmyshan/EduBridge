@@ -28,7 +28,7 @@ class ForgotPasswordController extends GetxController {
       Get.snackbar(
         'Success',
         'reset_link_sent'.tr,
-        backgroundColor: const Color(0xFF2196F3),
+        backgroundColor: const Color(0xFF6D28D9),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );

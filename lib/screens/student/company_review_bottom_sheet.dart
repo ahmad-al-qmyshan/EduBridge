@@ -20,7 +20,7 @@ class CompanyReviewBottomSheet extends StatelessWidget {
     controller.comment.value = '';
 
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Container(
       padding: EdgeInsets.only(
@@ -94,7 +94,7 @@ class CompanyReviewBottomSheet extends StatelessWidget {
                       backgroundColor: primaryColor,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: controller.isSubmitting.value

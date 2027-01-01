@@ -1,0 +1,249 @@
+rules_version = '2';
+
+// EduBridge Firestore rules — prepared locally, NOT deployed by this change.
+// Canonical profile collections: Students, Companies, Instructors.
+// Legacy profile collections (StudentModel/students, CompanyModel/companies,
+// InstructorModel) remain readable/updatable by their owners and by the
+// counterpart roles that already query them, so existing accounts keep
+// working. New app writes use only the canonical collections.
+//
+// Before publishing: test in the Firebase Rules Playground / emulator with
+// one account per role, confirm the production collection names and fields,
+// and confirm whether student phone/email visibility to companies and
+// instructors is intended. The current UI queries require that visibility.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function uid() {
+      return request.auth.uid;
+    }
+    function profileExists(collection) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/$(collection)/$(uid()));
+    }
+    function isStudent() {
+      return profileExists('Students') ||
+        profileExists('StudentModel') ||
+        profileExists('students');
+    }
+    function isCompany() {
+      return profileExists('Companies') ||
+        profileExists('CompanyModel') ||
+        profileExists('companies');
+    }
+    function isInstructor() {
+      return profileExists('Instructors') ||
+        profileExists('InstructorModel');
+    }
+    function ownProfile(userId) {
+      return signedIn() && uid() == userId;
+    }
+    function validNewProfile(userId) {
+      return ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId) &&
+        (!('email' in request.resource.data) ||
+          !('email' in request.auth.token) ||
+          request.resource.data.email == request.auth.token.email);
+    }
+    function onlyChanged(fields) {
+      return request.resource.data.diff(resource.data)
+        .affectedKeys().hasOnly(fields);
+    }
+
+    // Student profiles: owner full access; companies/instructors can read
+    // applicants, assigned students, and search by universityId as the UI
+    // does. An instructor may only assign themselves via instructorId.
+    match /Students/{userId} {
+      allow get, list: if ownProfile(userId) || isCompany() || isInstructor();
+      allow create: if validNewProfile(userId);
+      allow update: if (ownProfile(userId) &&
+          (!('id' in request.resource.data) ||
+            request.resource.data.id == userId)) ||
+        (isInstructor() && onlyChanged(['instructorId']) &&
+          request.resource.data.instructorId == uid());
+      allow delete: if false;
+    }
+    match /StudentModel/{userId} {
+      allow get, list: if ownProfile(userId) || isCompany() || isInstructor();
+      allow create: if validNewProfile(userId);
+      allow update: if (ownProfile(userId) &&
+          (!('id' in request.resource.data) ||
+            request.resource.data.id == userId)) ||
+        (isInstructor() && onlyChanged(['instructorId']) &&
+          request.resource.data.instructorId == uid());
+      allow delete: if false;
+    }
+    match /students/{userId} {
+      allow get, list: if ownProfile(userId) || isCompany() || isInstructor();
+      allow create: if validNewProfile(userId);
+      allow update: if (ownProfile(userId) &&
+          (!('id' in request.resource.data) ||
+            request.resource.data.id == userId)) ||
+        (isInstructor() && onlyChanged(['instructorId']) &&
+          request.resource.data.instructorId == uid());
+      allow delete: if false;
+    }
+
+    // Company and instructor directories are readable by signed-in users;
+    // only the owner can create or change a profile.
+    match /Companies/{userId} {
+      allow get, list: if signedIn();
+      allow create: if validNewProfile(userId);
+      allow update: if ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId);
+      allow delete: if false;
+    }
+    match /CompanyModel/{userId} {
+      allow get, list: if signedIn();
+      allow create: if validNewProfile(userId);
+      allow update: if ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId);
+      allow delete: if false;
+    }
+    match /companies/{userId} {
+      allow get, list: if signedIn();
+      allow create: if validNewProfile(userId);
+      allow update: if ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId);
+      allow delete: if false;
+    }
+    match /Instructors/{userId} {
+      allow get, list: if signedIn();
+      allow create: if validNewProfile(userId);
+      allow update: if ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId);
+      allow delete: if false;
+    }
+    match /InstructorModel/{userId} {
+      allow get, list: if signedIn();
+      allow create: if validNewProfile(userId);
+      allow update: if ownProfile(userId) &&
+        (!('id' in request.resource.data) ||
+          request.resource.data.id == userId);
+      allow delete: if false;
+    }
+
+    match /Opportunities/{opportunityId} {
+      allow get, list: if signedIn() &&
+        (resource.data.get('isActive', true) == true ||
+          resource.data.companyId == uid());
+      allow create: if isCompany() &&
+        request.resource.data.companyId == uid() &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() > 0;
+      allow update: if isCompany() &&
+        resource.data.companyId == uid() &&
+        request.resource.data.companyId == uid();
+      allow delete: if isCompany() && resource.data.companyId == uid();
+    }
+
+    match /Applications/{applicationId} {
+      // Instructor read access is role-wide because the instructor UI lists
+      // applications by studentId; narrowing this to assigned students only
+      // needs a denormalized instructorId on each application first.
+      allow get, list: if signedIn() &&
+        (resource.data.studentId == uid() ||
+          resource.data.companyId == uid() ||
+          isInstructor());
+      allow create: if isStudent() &&
+        request.resource.data.studentId == uid() &&
+        request.resource.data.companyId is string &&
+        request.resource.data.opportunityId is string &&
+        request.resource.data.status == 'Pending';
+      allow update: if
+        (isCompany() && resource.data.companyId == uid() &&
+          onlyChanged(['status'])) ||
+        (isStudent() && resource.data.studentId == uid() &&
+          onlyChanged(['status']) &&
+          request.resource.data.status == 'Reviewed');
+      allow delete: if false;
+    }
+
+    match /InstructorRequests/{requestId} {
+      allow get, list: if signedIn() &&
+        (resource.data.studentId == uid() ||
+          resource.data.instructorId == uid());
+      allow create: if signedIn() &&
+        request.resource.data.status == 'Pending' &&
+        ((request.resource.data.initiatedBy == 'Student' &&
+            request.resource.data.studentId == uid() && isStudent()) ||
+          (request.resource.data.initiatedBy == 'Instructor' &&
+            request.resource.data.instructorId == uid() && isInstructor()));
+      allow update: if signedIn() &&
+        (resource.data.studentId == uid() ||
+          resource.data.instructorId == uid()) &&
+        onlyChanged(['status']) &&
+        request.resource.data.status in ['Accepted', 'Declined'];
+      allow delete: if false;
+    }
+
+    match /Notifications/{notificationId} {
+      allow get, list: if signedIn() &&
+        (resource.data.get('userId', '') == uid() ||
+          resource.data.get('studentId', '') == uid());
+      // The app creates notifications for the counterpart user; sender
+      // identity is not stored, so creation is limited to signed-in users
+      // creating unread notifications with the expected shape.
+      allow create: if signedIn() &&
+        request.resource.data.isRead == false &&
+        request.resource.data.title is string &&
+        request.resource.data.body is string &&
+        (request.resource.data.get('userId', '') is string);
+      allow update: if signedIn() &&
+        (resource.data.get('userId', '') == uid() ||
+          resource.data.get('studentId', '') == uid()) &&
+        onlyChanged(['isRead']);
+      allow delete: if false;
+    }
+
+    match /Messages/{messageId} {
+      allow get, list: if signedIn() &&
+        (resource.data.senderId == uid() ||
+          resource.data.receiverId == uid());
+      allow create: if signedIn() &&
+        request.resource.data.senderId == uid() &&
+        request.resource.data.receiverId is string &&
+        request.resource.data.receiverId != uid() &&
+        request.resource.data.content is string &&
+        request.resource.data.content.size() > 0 &&
+        request.resource.data.content.size() <= 5000;
+      allow update: if signedIn() &&
+        resource.data.receiverId == uid() &&
+        onlyChanged(['isRead']);
+      allow delete: if false;
+    }
+
+    match /Reviews/{reviewId} {
+      allow get, list: if signedIn();
+      allow create: if isStudent() &&
+        request.resource.data.studentId == uid() &&
+        request.resource.data.companyId is string &&
+        request.resource.data.rating is number &&
+        request.resource.data.rating >= 1 &&
+        request.resource.data.rating <= 5;
+      allow update, delete: if false;
+    }
+
+    match /Favorites/{favoriteId} {
+      allow get, list: if signedIn() && resource.data.studentId == uid();
+      allow create: if isStudent() &&
+        request.resource.data.studentId == uid() &&
+        request.resource.data.opportunityId is string &&
+        request.resource.data.companyId is string;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.studentId == uid();
+    }
+
+    // Everything else is denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

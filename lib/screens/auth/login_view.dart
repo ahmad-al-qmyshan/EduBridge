@@ -1,4 +1,8 @@
 import 'login_controller.dart';
+import 'forgot_password_screen.dart';
+import 'signup_company_screen.dart';
+import 'signup_instructor_screen.dart';
+import 'signup_student_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -96,9 +100,7 @@ class LoginView extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton(
-                    onPressed: () {
-                      // TODO: Implement Forgot Password Logic
-                    },
+                    onPressed: () => Get.to(() => const ForgotPasswordScreen()),
                     child: Text(
                       'forgot_password'.tr,
                       style: TextStyle(color: Colors.grey[600]),
@@ -116,7 +118,7 @@ class LoginView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           backgroundColor: theme.colorScheme.primary,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), // Pill shape
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), // Pill shape
                         ),
                         child: controller.isLoading.value
                             ? const SizedBox(
@@ -138,9 +140,7 @@ class LoginView extends StatelessWidget {
                   children: [
                     Text('dont_have_account'.tr, style: TextStyle(color: Colors.grey[600])),
                     GestureDetector(
-                      onTap: () {
-                        Get.back(); // Navigate back to Welcome Screen to select role
-                      },
+                      onTap: () => _showRoleSelection(context, theme),
                       child: Text(
                         'register_now'.tr,
                         style: TextStyle(
@@ -156,6 +156,47 @@ class LoginView extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+
+  void _showRoleSelection(BuildContext context, ThemeData theme) {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('select_your_role'.tr, textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text('join_as'.tr, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.school_outlined),
+              label: Text('i_am_student'.tr),
+              onPressed: () { Get.back(); Get.to(() => const SignupStudentScreen()); },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.business_center_outlined),
+              label: Text('i_am_company'.tr),
+              onPressed: () { Get.back(); Get.to(() => const SignupCompanyScreen()); },
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.supervised_user_circle_outlined),
+              label: Text('i_am_instructor'.tr),
+              onPressed: () { Get.back(); Get.to(() => const SignupInstructorScreen()); },
+            ),
+          ],
+        ),
+      ),
+      isScrollControlled: true,
     );
   }
 

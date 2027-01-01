@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:edubridge/models/opportunity_model.dart';
@@ -19,6 +21,7 @@ class OpportunityDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text('opportunity_details'.tr),
         centerTitle: true,
+        actions: [_buildFavoriteButton(opportunity)],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
@@ -73,6 +76,47 @@ class OpportunityDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildFavoriteButton(OpportunityModel opportunity) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return const SizedBox.shrink();
+    final ref = FirebaseFirestore.instance
+        .collection('Favorites')
+        .doc('${user.uid}_${opportunity.id}');
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: ref.snapshots(),
+      builder: (context, snapshot) {
+        final saved = snapshot.data?.exists ?? false;
+        return IconButton(
+          tooltip: saved ? 'saved'.tr : 'save'.tr,
+          icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+          onPressed: () async {
+            try {
+              if (saved) {
+                await ref.delete();
+              } else {
+                await ref.set({
+                  'id': ref.id,
+                  'studentId': user.uid,
+                  'companyId': opportunity.companyId,
+                  'companyName': opportunity.companyName,
+                  'companyLogo': '',
+                  'opportunityId': opportunity.id,
+                  'opportunityTitle': opportunity.title,
+                  'createdAt': FieldValue.serverTimestamp(),
+                });
+              }
+            } catch (e) {
+              Get.snackbar('Error', 'Failed to update saved opportunity: $e',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: Colors.redAccent,
+                  colorText: Colors.white);
+            }
+          },
+        );
+      },
+    );
+  }
+
   Widget _buildHeader(ThemeData theme, OpportunityModel opportunity) {
     return Center(
       child: Column(
@@ -105,13 +149,13 @@ class OpportunityDetailsScreen extends StatelessWidget {
                   Text(
                     opportunity.companyName,
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: const Color(0xFF2196F3),
+                      color: const Color(0xFF6D28D9),
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),
                   ),
                   const SizedBox(width: 6),
-                  const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF2196F3)),
+                  const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF6D28D9)),
                 ],
               ),
             ),
@@ -200,10 +244,10 @@ class OpportunityDetailsScreen extends StatelessWidget {
           );
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2196F3),
+          backgroundColor: const Color(0xFF6D28D9),
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: Text('apply_now'.tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
       ),

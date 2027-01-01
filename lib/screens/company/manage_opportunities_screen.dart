@@ -22,18 +22,18 @@ class ManageOpportunitiesScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Get.to(() => const AddOpportunityScreen()),
-        backgroundColor: const Color(0xFF2196F3),
+        backgroundColor: const Color(0xFF6D28D9),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: Text(
           'post_new_opportunity'.tr,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         if (controller.opportunities.isEmpty) {
@@ -129,19 +129,16 @@ class ManageOpportunitiesScreen extends StatelessWidget {
                     Switch(
                       value: opp.isActive,
                       onChanged: (val) => controller.toggleOpportunityStatus(opp.id, opp.isActive),
-                      activeColor: const Color(0xFF2196F3),
+                      activeColor: const Color(0xFF6D28D9),
                     ),
                   ],
                 ),
                 Row(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit_outlined, color: Color(0xFF2196F3)),
+                      icon: const Icon(Icons.edit_outlined, color: Color(0xFF6D28D9)),
                       tooltip: 'edit_profile'.tr,
-                      onPressed: () {
-                        // Future Action: Navigate to EditOpportunityScreen
-                        Get.snackbar('Info', 'Edit feature coming soon!', snackPosition: SnackPosition.BOTTOM, backgroundColor: const Color(0xFF2196F3), colorText: Colors.white);
-                      },
+                      onPressed: () => _showEditDialog(opp, controller),
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
@@ -155,6 +152,38 @@ class ManageOpportunitiesScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  void _showEditDialog(OpportunityModel opp, ManageOpportunitiesController controller) {
+    final title = TextEditingController(text: opp.title);
+    final location = TextEditingController(text: opp.location);
+    final description = TextEditingController(text: opp.description);
+    final duration = TextEditingController(text: opp.duration);
+    final salary = TextEditingController(text: opp.salary);
+    Get.defaultDialog(
+      title: 'edit_profile'.tr,
+      content: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: title, decoration: InputDecoration(labelText: 'title'.tr)),
+          TextField(controller: location, decoration: InputDecoration(labelText: 'city'.tr)),
+          TextField(controller: description, decoration: InputDecoration(labelText: 'description'.tr), maxLines: 3),
+          TextField(controller: duration, decoration: InputDecoration(labelText: 'duration'.tr)),
+          TextField(controller: salary, decoration: InputDecoration(labelText: 'salary'.tr)),
+        ]),
+      ),
+      textConfirm: 'save'.tr,
+      textCancel: 'cancel'.tr,
+      confirmTextColor: Colors.white,
+      buttonColor: const Color(0xFF6D28D9),
+      onConfirm: () {
+        if (title.text.trim().isEmpty) return;
+        Get.back();
+        controller.updateOpportunity(opp.id,
+            title: title.text, location: location.text,
+            description: description.text, duration: duration.text,
+            salary: salary.text);
+      },
     );
   }
 

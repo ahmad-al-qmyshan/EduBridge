@@ -110,6 +110,10 @@ class InstructorStudentsController extends GetxController {
 
       if (studentQuery.docs.isEmpty) studentQuery = await _firestore.collection('StudentModel').where('universityId', isEqualTo: uId).limit(1).get();
       if (studentQuery.docs.isEmpty) studentQuery = await _firestore.collection('students').where('universityId', isEqualTo: uId).limit(1).get();
+      // Legacy sign-ups stored the university ID in `university`.
+      if (studentQuery.docs.isEmpty) studentQuery = await _firestore.collection('Students').where('university', isEqualTo: uId).limit(1).get();
+      if (studentQuery.docs.isEmpty) studentQuery = await _firestore.collection('StudentModel').where('university', isEqualTo: uId).limit(1).get();
+      if (studentQuery.docs.isEmpty) studentQuery = await _firestore.collection('students').where('university', isEqualTo: uId).limit(1).get();
 
       if (studentQuery.docs.isEmpty) {
         Get.snackbar('Error', 'student_not_found'.tr, backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
@@ -154,7 +158,7 @@ class InstructorStudentsController extends GetxController {
 
       Get.back(); // Close the dialog
       universityIdController.clear();
-      Get.snackbar('Success', 'Request sent successfully!', backgroundColor: const Color(0xFF2196F3), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Success', 'Request sent successfully!', backgroundColor: const Color(0xFF6D28D9), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       Get.snackbar('Error', e.toString(), backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } finally {

@@ -15,7 +15,7 @@ class CompanyApplicationsScreen extends StatelessWidget {
     return Scaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
-          title: Text('applications_title'.tr, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2196F3))),
+          title: Text('applications_title'.tr, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF6D28D9))),
           centerTitle: true,
           backgroundColor: theme.scaffoldBackgroundColor,
           elevation: 0,
@@ -35,7 +35,7 @@ class CompanyApplicationsScreen extends StatelessWidget {
   Widget _buildContent(ThemeData theme, CompanyApplicationsController controller) {
     return Obx(() {
       if (controller.isLoading.value) {
-        return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+        return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
       }
 
       List<ApplicationModel> listToDisplay = [];
@@ -93,9 +93,9 @@ class CompanyApplicationsScreen extends StatelessWidget {
         children: [
           _buildCustomChip(0, 'pending_reviews'.tr, Icons.hourglass_top_outlined, Colors.orange, theme, controller),
           const SizedBox(width: 12),
-          _buildCustomChip(1, 'current_interns'.tr, Icons.person_outline, const Color(0xFF2196F3), theme, controller),
+          _buildCustomChip(1, 'current_interns'.tr, Icons.person_outline, const Color(0xFF6D28D9), theme, controller),
           const SizedBox(width: 12),
-          _buildCustomChip(2, 'completed_interns'.tr, Icons.workspace_premium_outlined, const Color(0xFF2196F3), theme, controller),
+          _buildCustomChip(2, 'completed_interns'.tr, Icons.workspace_premium_outlined, const Color(0xFF6D28D9), theme, controller),
         ],
       )),
     );
@@ -110,7 +110,7 @@ class CompanyApplicationsScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? activeColor.withOpacity(0.15) : theme.cardColor,
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? activeColor : theme.dividerColor.withOpacity(0.2),
             width: isSelected ? 1.5 : 1.0,

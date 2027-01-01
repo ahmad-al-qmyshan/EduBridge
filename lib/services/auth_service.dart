@@ -1,6 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter/foundation.dart';
+import '../core/firestore_collections.dart';
+import '../core/password_policy.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -21,6 +24,7 @@ class AuthService {
     required String major,
     required double gpa,
   }) async {
+    if (!PasswordPolicy.isValid(password)) return false;
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
@@ -28,7 +32,7 @@ class AuthService {
 
       if (user != null) {
         await user.sendEmailVerification();
-        await _db.collection('students').doc(user.uid).set({
+        await _db.collection(FirestoreCollections.students).doc(user.uid).set({
           'firstName': firstName,
           'lastName': lastName,
           'email': email,
@@ -42,7 +46,7 @@ class AuthService {
       }
       return false;
     } catch (e) {
-      print("خطأ: $e");
+      debugPrint("Registration error: $e");
       return false;
     }
   }
@@ -63,7 +67,7 @@ class AuthService {
       UserCredential result = await _auth.signInWithCredential(credential);
       return result.user;
     } catch (e) {
-      print("Google Error: $e");
+      debugPrint("Google sign-in error: $e");
       return null;
     }
   }

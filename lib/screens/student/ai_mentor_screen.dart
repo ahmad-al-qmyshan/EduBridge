@@ -14,7 +14,7 @@ class _AIMentorScreenState extends State<AIMentorScreen> {
   bool _isLoading = false;
 
   // ضع هنا المفتاح الخاص بك
-  final String _apiKey = "AIza..."; 
+  final String _apiKey = const String.fromEnvironment('GEMINI_API_KEY');
 
   late final GenerativeModel _model;
   late final ChatSession _chat;
@@ -25,7 +25,10 @@ class _AIMentorScreenState extends State<AIMentorScreen> {
     // إعداد النموذج وبدء جلسة محادثة
     _model = GenerativeModel(model: 'gemini-1.5-flash', apiKey: _apiKey);
     _chat = _model.startChat();
-    
+    if (_apiKey.isEmpty) {
+      _messages.add({"role": "ai", "text": "المساعد الذكي غير مفعّل حاليًا لأن مفتاح الخدمة غير مضبوط في بيئة التشغيل."});
+    }
+
     // رسالة ترحيبية أولية
     _messages.add({
       "role": "ai",
@@ -35,7 +38,7 @@ class _AIMentorScreenState extends State<AIMentorScreen> {
 
   Future<void> _sendMessage() async {
     final userMessage = _messageController.text.trim();
-    if (userMessage.isEmpty) return;
+    if (userMessage.isEmpty || _apiKey.isEmpty) return;
 
     setState(() {
       _messages.add({"role": "user", "text": userMessage});
@@ -58,8 +61,14 @@ class _AIMentorScreenState extends State<AIMentorScreen> {
   }
 
   @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF00B894);
+    final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +108,7 @@ class _AIMentorScreenState extends State<AIMentorScreen> {
           // منطقة إدخال الرسائل والرابط
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)]),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)]),
             child: Row(
               children: [
                 Expanded(

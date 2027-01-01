@@ -6,7 +6,7 @@ class AppTranslations extends Translations {
         'en_US': {
           // Welcome Screen
           'welcome_title': 'Welcome to EduBridge',
-          'welcome_subtitle': 'Your bridge to professional growth.\nConnect skills with real opportunities.',
+          'welcome_subtitle': 'Connecting students with cooperative training opportunities, organizations, and academic supervisors.',
           'login': 'Login',
           'signup': 'Sign Up',
           'select_your_role': 'Select Your Role',
@@ -25,7 +25,7 @@ class AppTranslations extends Translations {
           'last_name': 'Last Name',
           'required_field': 'Required',
           'invalid_email': 'Invalid email',
-          'password_too_short': 'Min 6 characters',
+          'password_too_short': 'Use at least 8 characters with uppercase, lowercase, a number, and a symbol',
           
           // Login Screen
           'login_to_continue': 'Login to continue',
@@ -51,6 +51,7 @@ class AppTranslations extends Translations {
           'no_opportunities': 'No featured opportunities available',
           'font_size': 'Font Size',
           'logout': 'Logout',
+          'saved': 'Saved',
 
           // Bottom Navigation
           'home': 'Home',
@@ -253,7 +254,7 @@ class AppTranslations extends Translations {
           'current_interns': 'Current Interns',
           
           // Password & Forgot Password
-          'password_requirements': 'Password must be at least 8 characters, include an uppercase letter, a number, and a special character.',
+          'password_requirements': 'At least 8 characters, including uppercase and lowercase letters, a number, and a symbol.',
           'strength_weak': 'Weak',
           'strength_medium': 'Medium',
           'strength_strong': 'Strong',
@@ -274,7 +275,7 @@ class AppTranslations extends Translations {
         'ar_SA': {
           // Welcome Screen
           'welcome_title': 'أهلاً بك في EduBridge',
-          'welcome_subtitle': 'بوابتك للنمو المهني.\nاربط مهاراتك بفرص حقيقية.',
+          'welcome_subtitle': 'يربط الطلاب بفرص التدريب التعاوني والجهات والمشرفين الأكاديميين.',
           'login': 'تسجيل الدخول',
           'signup': 'إنشاء حساب',
           'select_your_role': 'اختر دورك',
@@ -293,7 +294,7 @@ class AppTranslations extends Translations {
           'last_name': 'العائلة',
           'required_field': 'مطلوب',
           'invalid_email': 'بريد إلكتروني غير صالح',
-          'password_too_short': '6 أحرف على الأقل',
+          'password_too_short': '8 خانات على الأقل مع حرف كبير وصغير ورقم ورمز',
           
           // Login Screen
           'login_to_continue': 'سجل دخولك للمتابعة',
@@ -319,6 +320,7 @@ class AppTranslations extends Translations {
           'no_opportunities': 'لا توجد فرص مميزة متاحة حالياً',
           'font_size': 'حجم الخط',
           'logout': 'تسجيل الخروج',
+          'saved': 'محفوظة',
 
           // Bottom Navigation
           'home': 'الرئيسية',
@@ -521,7 +523,7 @@ class AppTranslations extends Translations {
           'current_interns': 'قيد التدريب',
           
           // Password & Forgot Password
-          'password_requirements': 'يجب أن لا تقل كلمة المرور عن 8 خانات، وتحتوي على حرف كبير، رقم، ورمز مميز.',
+          'password_requirements': '8 خانات على الأقل، وتشمل حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.',
           'strength_weak': 'ضعيفة',
           'strength_medium': 'متوسطة',
           'strength_strong': 'قوية',

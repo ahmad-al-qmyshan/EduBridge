@@ -43,7 +43,7 @@ class InstructorProfileScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         final data = controller.instructorData.value;
@@ -77,7 +77,7 @@ class InstructorProfileScreen extends StatelessWidget {
                 ),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.redAccent),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   minimumSize: const Size.fromHeight(55),
                 ),
               ),
@@ -94,8 +94,8 @@ class InstructorProfileScreen extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 50,
-          backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
-          child: const Icon(Icons.person_outline, size: 50, color: Color(0xFF2196F3)),
+          backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1),
+          child: const Icon(Icons.person_outline, size: 50, color: Color(0xFF6D28D9)),
         ),
         const SizedBox(height: 16),
         Text(
@@ -106,7 +106,7 @@ class InstructorProfileScreen extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           department,
-          style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3)),
+          style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF6D28D9)),
           textAlign: TextAlign.center,
         ),
       ],
@@ -146,10 +146,10 @@ class InstructorProfileScreen extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF2196F3).withOpacity(0.1),
+          color: const Color(0xFF6D28D9).withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: const Color(0xFF2196F3), size: 20),
+        child: Icon(icon, color: const Color(0xFF6D28D9), size: 20),
       ),
       title: Text(title, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600])),
       subtitle: Text(

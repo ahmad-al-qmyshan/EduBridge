@@ -32,8 +32,8 @@ class ChatScreen extends StatelessWidget {
           elevation: 0,
           bottom: TabBar(
             onTap: (index) => controller.selectedTab.value = index,
-            indicatorColor: const Color(0xFF2196F3), // Vibrant Blue
-            labelColor: const Color(0xFF2196F3),
+            indicatorColor: const Color(0xFF6D28D9), // EduBridge Purple
+            labelColor: const Color(0xFF6D28D9),
             unselectedLabelColor: Colors.grey,
             indicatorWeight: 3,
             tabs: [
@@ -94,7 +94,7 @@ class ChatScreen extends StatelessWidget {
                 'academic_supervisor'.tr,
                 style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey),
               ),
-              trailing: const Icon(Icons.chat_bubble_outline, color: Color(0xFF2196F3)),
+              trailing: const Icon(Icons.chat_bubble_outline, color: Color(0xFF6D28D9)),
               onTap: () {
                 Get.to(() => const DirectChatScreen(), arguments: {
                   'receiverId': instructor.id,
@@ -131,7 +131,7 @@ class ChatScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 40),
-          Icon(Icons.person_search_outlined, size: 80, color: const Color(0xFF2196F3).withOpacity(0.5)),
+          Icon(Icons.person_search_outlined, size: 80, color: const Color(0xFF6D28D9).withOpacity(0.5)),
           const SizedBox(height: 20),
           Text(
             'academic_supervisor'.tr,
@@ -155,7 +155,7 @@ class ChatScreen extends StatelessWidget {
                     hintText: 'enter_academic_id'.tr,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.2))),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF2196F3))),
+                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6D28D9))),
                     filled: true,
                     fillColor: theme.cardColor,
                   ),
@@ -165,7 +165,7 @@ class ChatScreen extends StatelessWidget {
               ElevatedButton(
                 onPressed: commController.searchInstructor,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2196F3),
+                  backgroundColor: const Color(0xFF6D28D9),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -188,10 +188,10 @@ class ChatScreen extends StatelessWidget {
             if (instructor == null) return const SizedBox.shrink();
             return Card(
               color: theme.cardColor,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: const Color(0xFF2196F3).withOpacity(0.5))),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: const Color(0xFF6D28D9).withOpacity(0.5))),
               child: ListTile(
                 contentPadding: const EdgeInsets.all(16),
-                leading: CircleAvatar(backgroundColor: const Color(0xFF2196F3).withOpacity(0.1), child: const Icon(Icons.person, color: Color(0xFF2196F3))),
+                leading: CircleAvatar(backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1), child: const Icon(Icons.person, color: Color(0xFF6D28D9))),
                 title: Text(instructor.name, style: const TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: Text(instructor.major),
                 trailing: const Icon(Icons.check_circle, color: Colors.green),
@@ -201,7 +201,7 @@ class ChatScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Obx(() => ElevatedButton(
             onPressed: (commController.searchedInstructor.value == null || commController.isSendingInstructorRequest.value) ? null : commController.sendRequestToInstructor,
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2196F3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), padding: const EdgeInsets.symmetric(vertical: 16), elevation: 0),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6D28D9), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), padding: const EdgeInsets.symmetric(vertical: 16), elevation: 0),
             child: commController.isSendingInstructorRequest.value
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                 : Text('send_request'.tr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -278,16 +278,16 @@ class ChatScreen extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: isRead ? Colors.grey : theme.colorScheme.onBackground,
+                color: isRead ? Colors.grey : theme.colorScheme.onSurface,
               ),
             ),
             trailing: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(timeString, style: theme.textTheme.bodySmall?.copyWith(color: isRead ? Colors.grey : const Color(0xFF2196F3))),
+                Text(timeString, style: theme.textTheme.bodySmall?.copyWith(color: isRead ? Colors.grey : const Color(0xFF6D28D9))),
                 const SizedBox(height: 6),
-                if (!isRead) Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFF2196F3), shape: BoxShape.circle)),
+                if (!isRead) Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFF6D28D9), shape: BoxShape.circle)),
               ],
             ),
             onTap: () {

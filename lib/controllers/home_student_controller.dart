@@ -74,7 +74,7 @@ class HomeStudentController extends GetxController {
       rejectedCount.value = rejected;
 
       // Fetch featured opportunities list
-      final oppSnapshot = await _firestore.collection('Opportunities').limit(5).get();
+      final oppSnapshot = await _firestore.collection('Opportunities').where('isActive', isEqualTo: true).limit(5).get();
       featuredOpportunities.value = oppSnapshot.docs
           .map((doc) => OpportunityModel.fromMap(doc.data(), doc.id))
           .toList();

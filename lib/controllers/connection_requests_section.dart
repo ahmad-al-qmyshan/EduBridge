@@ -43,10 +43,10 @@ class ConnectionRequestsSection extends StatelessWidget {
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
-                  color: const Color(0xFF2196F3).withOpacity(0.05),
+                  color: const Color(0xFF6D28D9).withOpacity(0.05),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: const Color(0xFF2196F3).withOpacity(0.3)),
+                    side: BorderSide(color: const Color(0xFF6D28D9).withOpacity(0.3)),
                   ),
                   elevation: 0,
                   child: Padding(
@@ -56,7 +56,7 @@ class ConnectionRequestsSection extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.person_add_alt_1_outlined, color: Color(0xFF2196F3)),
+                            const Icon(Icons.person_add_alt_1_outlined, color: Color(0xFF6D28D9)),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(titleText, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
@@ -69,7 +69,7 @@ class ConnectionRequestsSection extends StatelessWidget {
                             Expanded(
                               child: OutlinedButton(
                                 onPressed: () => controller.declineRequest(requestId),
-                                style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent, side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+                                style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent, side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                                 child: Text('decline'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                               ),
                             ),
@@ -77,7 +77,7 @@ class ConnectionRequestsSection extends StatelessWidget {
                             Expanded(
                               child: ElevatedButton(
                                 onPressed: () => controller.acceptRequest(requestId, relatedUserId),
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2196F3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), elevation: 0),
+                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6D28D9), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), elevation: 0),
                                 child: Text('accept'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                               ),
                             ),

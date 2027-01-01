@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../models/instructor_model.dart';
+import '../../../instructor_students_screen.dart';
 
 // =============================================================================
 // GetX Controller for Instructor Home
@@ -29,7 +30,8 @@ class InstructorHomeController extends GetxController {
 
     try {
       // Fetch matching document from the InstructorModel collection
-      final doc = await _firestore.collection('InstructorModel').doc(uid).get();
+      var doc = await _firestore.collection('Instructors').doc(uid).get();
+      if (!doc.exists) doc = await _firestore.collection('InstructorModel').doc(uid).get();
       if (doc.exists && doc.data() != null) {
         instructor.value = InstructorModel.fromMap(doc.data()!, doc.id);
       }
@@ -97,7 +99,7 @@ class HomeInstructorScreen extends StatelessWidget {
                       : "Instructor Dashboard 👨‍🏫",
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onBackground,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -116,32 +118,13 @@ class HomeInstructorScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Placeholder List for Students
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: 3, // Dummy count for UI structure
-                    itemBuilder: (context, index) {
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: theme.dividerColor.withOpacity(0.08)),
-                        ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: theme.colorScheme.primary.withOpacity(0.1),
-                            child: Icon(Icons.person_outline, color: theme.colorScheme.primary),
-                          ),
-                          title: Text("Student Name ${index + 1}", style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text("Software Engineering • GPA: 4.0", style: TextStyle(color: Colors.grey[600])),
-                          trailing: Icon(Icons.chevron_right_outlined, color: Colors.grey[400]),
-                          onTap: () {
-                            // TODO: Route to specific student's progress
-                          },
-                        ),
-                      );
-                    },
+                  child: Center(
+                    child: ElevatedButton.icon(
+                      onPressed: () => Get.to(() => const InstructorStudentsScreen()),
+                      icon: const Icon(Icons.people_outline),
+                      label: Text('students'.tr),
+                    ),
                   ),
                 ),
               ],

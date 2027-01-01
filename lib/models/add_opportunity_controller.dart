@@ -57,7 +57,9 @@ class AddOpportunityController extends GetxController {
       
       companyId = user.uid;
 
-      final doc = await FirebaseFirestore.instance.collection('CompanyModel').doc(companyId).get();
+      var doc = await FirebaseFirestore.instance.collection('Companies').doc(companyId).get();
+      if (!doc.exists) doc = await FirebaseFirestore.instance.collection('CompanyModel').doc(companyId).get();
+      if (!doc.exists) doc = await FirebaseFirestore.instance.collection('companies').doc(companyId).get();
       if (doc.exists && doc.data() != null) {
         companyName = doc.data()!['name'] ?? 'Unknown Company';
         final city = doc.data()!['city'] ?? '';

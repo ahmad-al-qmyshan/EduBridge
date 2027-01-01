@@ -26,9 +26,9 @@ class ReviewModel {
       studentId: data['studentId'] ?? '',
       studentName: data['studentName'] ?? 'طالب مجهول',
       companyId: data['companyId'] ?? '',
-      rating: (data['rating'] ?? 0.0).toDouble(),
+      rating: (data['rating'] as num?)?.toDouble() ?? 0.0,
       comment: data['comment'] ?? '',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      createdAt: ((data['createdAt'] ?? data['timestamp']) as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 

@@ -9,17 +9,17 @@ class ForgotPasswordScreen extends StatelessWidget {
     return InputDecoration(
       labelText: label,
       labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-      prefixIcon: Icon(icon, color: const Color(0xFF2196F3), size: 20),
+      prefixIcon: Icon(icon, color: const Color(0xFF6D28D9), size: 20),
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFE9D5FF), width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2196F3), width: 1.8),
+        borderSide: const BorderSide(color: Color(0xFF6D28D9), width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -38,7 +38,7 @@ class ForgotPasswordScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF2196F3)),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF6D28D9)),
           onPressed: () => Get.back(),
         ),
       ),
@@ -54,7 +54,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                 const Icon(
                   Icons.lock_reset_outlined,
                   size: 80,
-                  color: Color(0xFF2196F3),
+                  color: Color(0xFF6D28D9),
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -63,7 +63,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2196F3),
+                    color: Color(0xFF6D28D9),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -87,10 +87,10 @@ class ForgotPasswordScreen extends StatelessWidget {
                 Obx(() => ElevatedButton(
                       onPressed: controller.isLoading.value ? null : controller.sendResetEmail,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2196F3),
+                        backgroundColor: const Color(0xFF6D28D9),
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 2,
                       ),

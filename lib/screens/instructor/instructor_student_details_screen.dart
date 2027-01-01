@@ -11,7 +11,7 @@ class InstructorStudentDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(InstructorStudentDetailsController(student: student));
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -94,7 +94,7 @@ class InstructorStudentDetailsScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
@@ -108,7 +108,7 @@ class InstructorStudentDetailsScreen extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
           ),
@@ -215,7 +215,7 @@ class InstructorStudentDetailsScreen extends StatelessWidget {
     switch (status) {
       case 'Accepted': case 'مقبول': return Colors.green;
       case 'Rejected': case 'مرفوض': return Colors.red;
-      case 'Completed': case 'Reviewed': return const Color(0xFF2196F3);
+      case 'Completed': case 'Reviewed': return const Color(0xFF6D28D9);
       default: return Colors.orange;
     }
   }

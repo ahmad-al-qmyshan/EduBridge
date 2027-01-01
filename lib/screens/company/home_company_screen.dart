@@ -65,7 +65,7 @@ class HomeCompanyScreen extends StatelessWidget {
         backgroundColor: theme.colorScheme.primary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30), // Pill Shape
+          borderRadius: BorderRadius.circular(16), // Pill Shape
         ),
         icon: const Icon(Icons.add),
         label: const Text("Add Opportunity", style: TextStyle(fontWeight: FontWeight.bold)),
@@ -82,7 +82,7 @@ class HomeCompanyScreen extends StatelessWidget {
                 "Company Dashboard 🏢",
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
@@ -158,9 +158,19 @@ class HomeCompanyScreen extends StatelessWidget {
         title: Text(opp.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(opp.location, style: TextStyle(color: Colors.grey[600])),
         trailing: Switch(
-          value: true,
-          onChanged: (val) {
-            // TODO: Implement toggle active status
+          value: opp.isActive,
+          onChanged: (val) async {
+            try {
+              await FirebaseFirestore.instance
+                  .collection('Opportunities')
+                  .doc(opp.id)
+                  .update({'isActive': val});
+            } catch (e) {
+              Get.snackbar('Error', 'Failed to update opportunity: $e',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: Colors.redAccent,
+                  colorText: Colors.white);
+            }
           },
           activeColor: theme.colorScheme.primary,
         ),

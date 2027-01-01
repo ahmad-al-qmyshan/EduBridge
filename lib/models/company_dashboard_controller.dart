@@ -30,7 +30,7 @@ class CompanyDashboardController extends GetxController {
     }
 
     // 1. Fetch Company Data (Real-time Stream)
-    _firestore.collection('CompanyModel').doc(uid).snapshots().listen((doc) {
+    _firestore.collection('Companies').doc(uid).snapshots().listen((doc) {
       if (doc.exists && doc.data() != null) {
         currentCompany.value = CompanyModel.fromMap(doc.data()!, doc.id);
       }

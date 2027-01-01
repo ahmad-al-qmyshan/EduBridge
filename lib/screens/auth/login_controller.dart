@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../core/firestore_collections.dart';
 
 enum UserRole { student, company, instructor }
 
@@ -31,7 +32,7 @@ class LoginController extends GetxController {
 
   // --- Core Login Logic ---
   Future<void> loginUser() async {
-    if (emailController.text.isEmpty || passwordController.text.isEmpty) {
+    if (emailController.text.trim().isEmpty || passwordController.text.isEmpty) {
       Get.snackbar(
         'error'.tr,
         'required_field'.tr,
@@ -49,29 +50,26 @@ class LoginController extends GetxController {
       final UserCredential userCredential =
           await _auth.signInWithEmailAndPassword(
         email: emailController.text.trim(),
-        password: passwordController.text.trim(),
+        password: passwordController.text,
       );
 
       final User? user = userCredential.user;
 
       if (user != null) {
-        // 2. CRITICAL: Verify user role in Firestore
-        String collectionName;
-        switch (selectedRole.value) {
-          case UserRole.student:
-            collectionName = 'StudentModel';
-            break;
-          case UserRole.company:
-            collectionName = 'Companies';
-            break;
-          case UserRole.instructor:
-            collectionName = 'Instructors';
-            break;
-        }
-        
-        final doc = await _firestore.collection(collectionName).doc(user.uid).get();
+        // Verify the selected role, checking the canonical collection
+        // first and legacy collections for backwards compatibility.
+        final collections = switch (selectedRole.value) {
+          UserRole.student => FirestoreCollections.studentProfiles,
+          UserRole.company => FirestoreCollections.companyProfiles,
+          UserRole.instructor => FirestoreCollections.instructorProfiles,
+        };
+        final doc = await FirestoreCollections.firstExistingProfile(
+          _firestore,
+          collections,
+          user.uid,
+        );
 
-        if (doc.exists) {
+        if (doc != null) {
           // Role verified, navigate to the correct dashboard
           Get.offAllNamed(selectedRole.value == UserRole.student
               ? '/home_student'
@@ -90,10 +88,16 @@ class LoginController extends GetxController {
       }
     } on FirebaseAuthException catch (e) {
       String message = 'unexpected_error'.tr;
-      if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
+      if (e.code == 'user-not-found' ||
+          e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
         message = 'invalid_credentials'.tr;
       } else if (e.code == 'invalid-email') {
         message = 'invalid_email'.tr;
+      } else if (e.code == 'user-disabled' ||
+          e.code == 'too-many-requests' ||
+          e.code == 'network-request-failed') {
+        message = 'unexpected_error'.tr;
       }
       Get.snackbar('login_failed'.tr, message,
           snackPosition: SnackPosition.BOTTOM,
