@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/home_student_controller.dart';
+import '../controllers/settings_controller.dart';
 import 'package:edubridge/screens/student/opportunity_details_screen.dart';
 import 'package:edubridge/screens/student/applications_screen.dart';
 import '../models/opportunity_model.dart';
@@ -20,7 +21,21 @@ class HomeStudentView extends GetView<HomeStudentController> {
               '${'welcome_back'.tr} ${controller.student.value?.firstName ?? ''}',
             )),
         actions: [
-          IconButton(icon: const Icon(Icons.settings), onPressed: () {/*TODO*/}),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () {
+              final settings = Get.find<SettingsController>();
+              Get.bottomSheet(
+                SafeArea(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    ListTile(leading: const Icon(Icons.brightness_6_outlined), title: Text('theme'.tr), onTap: settings.toggleTheme),
+                    ListTile(leading: const Icon(Icons.language_outlined), title: Text('language'.tr), onTap: settings.toggleLocale),
+                  ]),
+                ),
+                backgroundColor: theme.scaffoldBackgroundColor,
+              );
+            },
+          ),
         ],
         elevation: 0,
         backgroundColor: theme.scaffoldBackgroundColor,

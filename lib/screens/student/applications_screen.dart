@@ -67,10 +67,10 @@ class ApplicationsScreen extends StatelessWidget {
 
           return Card(
             margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-            color: const Color(0xFF2196F3).withOpacity(0.05),
+            color: const Color(0xFF6D28D9).withOpacity(0.05),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: const Color(0xFF2196F3).withOpacity(0.3)),
+              side: BorderSide(color: const Color(0xFF6D28D9).withOpacity(0.3)),
             ),
             elevation: 0,
             child: Padding(
@@ -80,7 +80,7 @@ class ApplicationsScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.person_add_alt_1_outlined, color: Color(0xFF2196F3)),
+                      const Icon(Icons.person_add_alt_1_outlined, color: Color(0xFF6D28D9)),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -96,7 +96,7 @@ class ApplicationsScreen extends StatelessWidget {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: () => controller.declineInstructorRequest(requestId),
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent, side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+                          style: OutlinedButton.styleFrom(foregroundColor: Colors.redAccent, side: const BorderSide(color: Colors.redAccent), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                           child: Text('decline'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -104,7 +104,7 @@ class ApplicationsScreen extends StatelessWidget {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () => controller.acceptInstructorRequest(requestId, instructorId),
-                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2196F3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)), elevation: 0),
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6D28D9), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)), elevation: 0),
                           child: Text('accept'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -144,9 +144,9 @@ class ApplicationsScreen extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => _showRatingDialog(application, theme),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2196F3),
+                    backgroundColor: const Color(0xFF6D28D9),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text('rate_company'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
@@ -161,7 +161,7 @@ class ApplicationsScreen extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: null,
                   style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text('reviewed'.tr, style: const TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
                 ),
@@ -229,9 +229,9 @@ class ApplicationsScreen extends StatelessWidget {
               controller.submitReview(rating: rating, comment: comment, application: application);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2196F3),
+              backgroundColor: const Color(0xFF6D28D9),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             child: Text('submit'.tr),
           ),
@@ -247,7 +247,7 @@ class ApplicationsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
             scrollDirection: Axis.horizontal,
             children: [
-              _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, const Color(0xFF2196F3), theme, controller),
+              _buildFilterCard('All', 'tab_all'.tr, Icons.apps_outlined, const Color(0xFF6D28D9), theme, controller),
               const SizedBox(width: 12),
               _buildFilterCard('In Review', 'tab_in_review'.tr, Icons.hourglass_top_outlined, Colors.orange, theme, controller),
               const SizedBox(width: 12),
@@ -306,7 +306,7 @@ class ApplicationsScreen extends StatelessWidget {
               'no_applications_yet'.tr,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onBackground,
+                color: theme.colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 12),

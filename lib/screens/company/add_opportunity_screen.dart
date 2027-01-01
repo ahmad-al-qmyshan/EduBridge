@@ -22,7 +22,7 @@ class AddOpportunityScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         return SingleChildScrollView(
@@ -134,10 +134,10 @@ class AddOpportunityScreen extends StatelessWidget {
                 ElevatedButton(
                   onPressed: controller.isSaving.value ? null : controller.saveOpportunity,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2196F3),
+                    backgroundColor: const Color(0xFF6D28D9),
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(55),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),
                   child: controller.isSaving.value
@@ -192,7 +192,7 @@ class AddOpportunityScreen extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2196F3)),
+          borderSide: const BorderSide(color: Color(0xFF6D28D9)),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -229,7 +229,7 @@ class AddOpportunityScreen extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2196F3)),
+          borderSide: const BorderSide(color: Color(0xFF6D28D9)),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

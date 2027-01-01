@@ -51,7 +51,9 @@ class ProfileController extends GetxController {
       final user = _auth.currentUser;
       if (user == null) return;
 
-      final doc = await _firestore.collection('Students').doc(user.uid).get();
+      var doc = await _firestore.collection('Students').doc(user.uid).get();
+      if (!doc.exists) doc = await _firestore.collection('StudentModel').doc(user.uid).get();
+      if (!doc.exists) doc = await _firestore.collection('students').doc(user.uid).get();
       if (doc.exists && doc.data() != null) {
         student.value = StudentModel.fromMap(doc.data()!);
       }

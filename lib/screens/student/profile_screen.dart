@@ -63,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
                 label: Text('logout'.tr, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.redAccent),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   minimumSize: const Size.fromHeight(50),
                 ),
               ),
@@ -85,7 +85,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           student.major,
-          style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3)),
+          style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF6D28D9)),
         ),
         const SizedBox(height: 4),
         Text(
@@ -105,9 +105,9 @@ class ProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.link, size: 20),
             label: Text('linkedin_profile'.tr),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2196F3),
+              backgroundColor: const Color(0xFF6D28D9),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
           ),
         ),
@@ -118,9 +118,9 @@ class ProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.description_outlined, size: 20),
             label: Text('cv_link'.tr),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2196F3),
+              backgroundColor: const Color(0xFF6D28D9),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
           ),
         ),
@@ -234,10 +234,10 @@ class ProfileScreen extends StatelessWidget {
           ? [Text('skills_not_updated'.tr, style: const TextStyle(color: Colors.grey))]
           : student.skills.map((skill) => Chip(
           label: Text(skill),
-          backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
-          labelStyle: const TextStyle(color: Color(0xFF2196F3), fontWeight: FontWeight.w600),
+          backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1),
+          labelStyle: const TextStyle(color: Color(0xFF6D28D9), fontWeight: FontWeight.w600),
           side: BorderSide.none,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         )).toList(),
       ),
     );
@@ -265,7 +265,7 @@ class ProfileScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
                 Text('profile_completion'.tr, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-              Obx(() => Text("${controller.calculatedCompleteness.value}%", style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF2196F3), fontWeight: FontWeight.bold))),
+              Obx(() => Text("${controller.calculatedCompleteness.value}%", style: theme.textTheme.titleMedium?.copyWith(color: const Color(0xFF6D28D9), fontWeight: FontWeight.bold))),
             ],
           ),
           const SizedBox(height: 12),
@@ -275,7 +275,7 @@ class ProfileScreen extends StatelessWidget {
               value: controller.calculatedCompleteness.value / 100,
               minHeight: 8,
               backgroundColor: theme.dividerColor.withOpacity(0.1),
-              color: const Color(0xFF2196F3),
+              color: const Color(0xFF6D28D9),
             )),
           ),
           const SizedBox(height: 8),

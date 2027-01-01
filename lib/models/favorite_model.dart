@@ -30,7 +30,7 @@ class FavoriteModel {
       companyLogo: data['companyLogo'] ?? '',
       opportunityId: data['opportunityId'] ?? '',
       opportunityTitle: data['opportunityTitle'] ?? '',
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
 

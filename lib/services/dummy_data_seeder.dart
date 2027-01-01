@@ -51,7 +51,7 @@ class DummyDataSeeder {
       debugPrint('✅ Successfully seeded 2 documents in Companies collection.');
 
       // ==========================================
-      // 2. Seed Students (Using 'StudentModel' collection to match your auth logic)
+      // 2. Seed Students (Using 'Students' collection to match your auth logic)
       // ==========================================
       final List<Map<String, dynamic>> students = [
         {
@@ -85,7 +85,7 @@ class DummyDataSeeder {
       ];
 
       for (var student in students) {
-        await firestore.collection('StudentModel').doc(student['id']).set(student);
+        await firestore.collection('Students').doc(student['id']).set(student);
       }
       debugPrint('✅ Successfully seeded 2 documents in StudentModel collection.');
 

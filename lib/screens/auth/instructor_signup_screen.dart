@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'instructor_signup_controller.dart';
+import '../../core/password_policy.dart';
 
 class InstructorSignupScreen extends StatelessWidget {
   const InstructorSignupScreen({super.key});
@@ -9,17 +10,17 @@ class InstructorSignupScreen extends StatelessWidget {
     return InputDecoration(
       labelText: label,
       labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-      prefixIcon: Icon(icon, color: const Color(0xFF2196F3), size: 20),
+      prefixIcon: Icon(icon, color: const Color(0xFF6D28D9), size: 20),
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFE9D5FF), width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2196F3), width: 1.8),
+        borderSide: const BorderSide(color: Color(0xFF6D28D9), width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -38,7 +39,7 @@ class InstructorSignupScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF2196F3)),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF6D28D9)),
           onPressed: () => Get.back(),
         ),
       ),
@@ -50,12 +51,12 @@ class InstructorSignupScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(Icons.person_add_alt_1_outlined, size: 80, color: Color(0xFF2196F3)),
+                const Icon(Icons.person_add_alt_1_outlined, size: 80, color: Color(0xFF6D28D9)),
                 const SizedBox(height: 20),
                 Text(
                   'instructor_registration'.tr,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF2196F3)),
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF6D28D9)),
                 ),
                 const SizedBox(height: 40),
                 
@@ -116,17 +117,17 @@ class InstructorSignupScreen extends StatelessWidget {
                 TextFormField(
                   controller: controller.passwordController,
                   obscureText: true,
-                  decoration: _uiKitDecoration('password'.tr, Icons.lock_outline),
+                  decoration: _uiKitDecoration('password'.tr, Icons.lock_outline).copyWith(helperText: 'password_requirements'.tr),
                   onChanged: controller.checkPasswordStrength,
-                  validator: (val) => (val == null || val.length < 6) ? 'password_too_short'.tr : null,
+                  validator: PasswordPolicy.validator,
                 ),
                 const SizedBox(height: 24),
                 Obx(() => ElevatedButton(
                   onPressed: controller.isLoading.value ? null : controller.signUp,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2196F3),
+                    backgroundColor: const Color(0xFF6D28D9),
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 2,
                   ),
                   child: controller.isLoading.value

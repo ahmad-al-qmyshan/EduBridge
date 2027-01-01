@@ -39,7 +39,7 @@ class ChatScreen extends StatelessWidget {
             Expanded(
               child: Obx(() {
                 if (controller.isLoading.value) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
                 }
   
                 if (controller.messages.isEmpty) {
@@ -72,7 +72,7 @@ class ChatScreen extends StatelessWidget {
   }
 
   Widget _buildChatBubble(MessageModel message, bool isMe, ThemeData theme, bool isDark) {
-    const primaryBlue = Color(0xFF2196F3);
+    const primaryPurple = Color(0xFF6D28D9);
     final receiverColor = isDark ? Colors.grey[800]! : Colors.grey[200]!;
     final textColor = isMe ? Colors.white : (isDark ? Colors.white : Colors.black87);
 
@@ -83,7 +83,7 @@ class ChatScreen extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         constraints: const BoxConstraints(maxWidth: 260),
         decoration: BoxDecoration(
-          color: isMe ? primaryBlue : receiverColor,
+          color: isMe ? primaryPurple : receiverColor,
           // Fully rounded bubble, flattening the corner pointing to the speaker 
           borderRadius: BorderRadius.circular(12).copyWith(
             bottomRight: isMe ? const Radius.circular(0) : const Radius.circular(12),
@@ -112,7 +112,7 @@ class ChatScreen extends StatelessWidget {
   }
 
   Widget _buildMessageInput(DirectChatController controller, ThemeData theme, bool isDark) {
-    const primaryBlue = Color(0xFF2196F3);
+    const primaryPurple = Color(0xFF6D28D9);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
@@ -139,7 +139,7 @@ class ChatScreen extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           CircleAvatar(
-            backgroundColor: primaryBlue,
+            backgroundColor: primaryPurple,
             radius: 24,
             child: IconButton(
               icon: const Icon(Icons.send_outlined, color: Colors.white, size: 20),

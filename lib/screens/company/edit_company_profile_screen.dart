@@ -39,9 +39,9 @@ class EditCompanyProfileScreen extends StatelessWidget {
             Obx(
               () => ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2196F3),
+                  backgroundColor: const Color(0xFF6D28D9),
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   minimumSize: const Size.fromHeight(55),
                   elevation: 0,
                 ),
@@ -78,7 +78,7 @@ class EditCompanyProfileScreen extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Color(0xFF2196F3)),
+            borderSide: const BorderSide(color: Color(0xFF6D28D9)),
           ),
           filled: true,
           fillColor: theme.cardColor,

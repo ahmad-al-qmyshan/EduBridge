@@ -45,7 +45,7 @@ class CompanyProfileScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         final company = controller.company.value;
@@ -102,7 +102,7 @@ class CompanyProfileScreen extends StatelessWidget {
                 label: Text("logout".tr, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.redAccent),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   minimumSize: const Size.fromHeight(55),
                 ),
               ),
@@ -119,8 +119,8 @@ class CompanyProfileScreen extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 48,
-          backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
-          child: const Icon(Icons.business, size: 48, color: const Color(0xFF2196F3)),
+          backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1),
+          child: const Icon(Icons.business, size: 48, color: const Color(0xFF6D28D9)),
         ),
         const SizedBox(height: 16),
         Text(
@@ -132,7 +132,7 @@ class CompanyProfileScreen extends StatelessWidget {
         Text(
           company.sector.isNotEmpty ? company.sector : 'sector_not_specified'.tr,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: const Color(0xFF2196F3),
+            color: const Color(0xFF6D28D9),
             fontWeight: FontWeight.w600,
           ),
           textAlign: TextAlign.center,
@@ -162,9 +162,9 @@ class CompanyProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.language_outlined, size: 20),
           label: Text('website'.tr),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2196F3),
+              backgroundColor: const Color(0xFF6D28D9),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(vertical: 12),
               elevation: 0,
             ),
@@ -188,9 +188,9 @@ class CompanyProfileScreen extends StatelessWidget {
             icon: const Icon(Icons.map_outlined, size: 20),
           label: Text('google_maps'.tr),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2196F3),
+              backgroundColor: const Color(0xFF6D28D9),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(vertical: 12),
               elevation: 0,
             ),
@@ -238,10 +238,10 @@ class CompanyProfileScreen extends StatelessWidget {
       leading: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF2196F3).withOpacity(0.1),
+          color: const Color(0xFF6D28D9).withOpacity(0.1),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Icon(icon, color: const Color(0xFF2196F3), size: 20),
+        child: Icon(icon, color: const Color(0xFF6D28D9), size: 20),
       ),
       title: Text(title, style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey[600])),
       subtitle: Text(

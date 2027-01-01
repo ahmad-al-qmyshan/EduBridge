@@ -10,7 +10,7 @@ class InstructorStudentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(InstructorStudentsController());
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -113,13 +113,13 @@ class InstructorStudentsScreen extends StatelessWidget {
         label: Text(label),
         selected: isSelected,
         onSelected: (_) => controller.changeFilter(filterKey),
-        selectedColor: const Color(0xFF2196F3),
+        selectedColor: const Color(0xFF6D28D9),
         labelStyle: TextStyle(
           color: isSelected ? Colors.white : theme.colorScheme.onSurfaceVariant,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: isSelected ? Colors.transparent : theme.dividerColor.withOpacity(0.2)),
         ),
       ),
@@ -144,7 +144,7 @@ class InstructorStudentsScreen extends StatelessWidget {
                 hintText: 'e.g. 439000000',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.2))),
-                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF2196F3))),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6D28D9))),
                 filled: true,
                 fillColor: theme.cardColor,
               ),
@@ -162,7 +162,7 @@ class InstructorStudentsScreen extends StatelessWidget {
           ),
           Obx(() => ElevatedButton(
             onPressed: controller.isSendingRequest.value ? null : controller.sendConnectionRequest,
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2196F3), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6D28D9), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
             child: controller.isSendingRequest.value
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                 : Text('send_request'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),

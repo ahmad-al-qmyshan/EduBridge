@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'otp_verification_screen.dart';
+import '../../core/password_policy.dart';
 
 // =============================================================================
 // GetX Controller for Company Signup Logic
@@ -31,42 +31,22 @@ class SignupCompanyController extends GetxController {
   }
 
   void checkPasswordStrength(String value) {
-    double strength = 0.0;
-    if (value.length >= 8) strength += 0.25;
-    if (value.contains(RegExp(r'[A-Z]'))) strength += 0.25;
-    if (value.contains(RegExp(r'[0-9]'))) strength += 0.25;
-    if (value.contains(RegExp(r'[^a-zA-Z0-9]'))) strength += 0.25;
-
+    final strength = PasswordPolicy.strength(value);
     passwordStrength.value = strength;
-
-    if (strength < 0.5) {
-      strengthLabel.value = 'strength_weak'.tr;
-    } else if (strength < 1.0) {
-      strengthLabel.value = 'strength_medium'.tr;
-    } else {
-      strengthLabel.value = 'strength_strong'.tr;
-    }
+    strengthLabel.value = strength < 0.6
+        ? 'strength_weak'.tr
+        : strength < 1.0
+            ? 'strength_medium'.tr
+            : 'strength_strong'.tr;
   }
 
   Future<void> registerCompany() async {
     if (!formKey.currentState!.validate()) return;
     
     final String password = passwordController.text;
-    final bool hasMinLength = password.length >= 8;
-    final bool hasUppercase = RegExp(r'[A-Z]').hasMatch(password);
-    final bool hasLowercase = RegExp(r'[a-z]').hasMatch(password);
-    final bool hasNumber = RegExp(r'[0-9]').hasMatch(password);
-    final bool hasSpecialChar = RegExp(r'[^a-zA-Z0-9]').hasMatch(password);
-
-    if (!hasMinLength || !hasUppercase || !hasLowercase || !hasNumber || !hasSpecialChar) {
-      Get.snackbar(
-        'error'.tr,
-        'password_requirements'.tr,
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return; 
+    if (!PasswordPolicy.isValid(password)) {
+      Get.snackbar('error'.tr, 'password_requirements'.tr, backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+      return;
     }
 
     final companyData = {
@@ -206,12 +186,13 @@ class SignupCompanyScreen extends StatelessWidget {
                   obscureText: controller.obscurePassword.value,
                   onChanged: controller.checkPasswordStrength,
                   decoration: _inputDecoration('password'.tr, Icons.lock_outline, theme).copyWith(
+                        helperText: 'password_requirements'.tr,
                     suffixIcon: IconButton(
                       icon: Icon(controller.obscurePassword.value ? Icons.visibility_off : Icons.visibility),
                       onPressed: controller.togglePasswordVisibility,
                     ),
                   ),
-                  validator: (v) => (v == null || v.length < 6) ? 'password_too_short'.tr : null,
+                  validator: PasswordPolicy.validator,
                 )),
                 const SizedBox(height: 32),
 
@@ -220,7 +201,7 @@ class SignupCompanyScreen extends StatelessWidget {
                   onPressed: controller.isLoading.value ? null : controller.registerCompany,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: controller.isLoading.value
                       ? const SizedBox(

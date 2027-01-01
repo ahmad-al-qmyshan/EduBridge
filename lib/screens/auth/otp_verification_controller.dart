@@ -30,7 +30,11 @@ class OtpVerificationController extends GetxController {
     final args = Get.arguments as Map<String, dynamic>? ?? {};
     email = args['email'] ?? '';
     password = args['password'] ?? '';
-    collectionPath = args['collectionPath'] ?? 'Students';
+    final requestedCollection = args['collectionPath'] ?? 'Students';
+    collectionPath = const ['Students', 'Companies', 'Instructors']
+            .contains(requestedCollection)
+        ? requestedCollection
+        : 'Students';
     userData = args['userData'] ?? {};
     targetRoute = args['targetRoute'] ?? '/welcome';
 
@@ -63,15 +67,13 @@ class OtpVerificationController extends GetxController {
 
   Future<void> sendOtp() async {
     // توليد رمز مكون من 6 أرقام
-    _generatedOtp = (Random().nextInt(900000) + 100000).toString();
+    _generatedOtp = (Random.secure().nextInt(900000) + 100000).toString();
     
-    // محاكاة خدمة إرسال البريد (يمكنك ربطها بخدمة Email Auth لاحقاً)
-    debugPrint("=== MOCK EMAIL SENT ===");
-    debugPrint("To: $email");
-    debugPrint("OTP: $_generatedOtp");
-    debugPrint("=======================");
+    // NOTE: no email provider is wired yet. Never print the OTP; this
+    // screen must not be used in production until a real sender exists.
+    debugPrint('OTP generated for verification (value withheld).');
 
-    Get.snackbar('Success', 'otp_sent'.tr, backgroundColor: const Color(0xFF2196F3), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+    Get.snackbar('Success', 'otp_sent'.tr, backgroundColor: const Color(0xFF6D28D9), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     startTimer();
   }
 

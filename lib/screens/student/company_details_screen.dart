@@ -22,7 +22,7 @@ class CompanyDetailsScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         final company = controller.company.value;
@@ -41,8 +41,8 @@ class CompanyDetailsScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 48,
-                      backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
-                      child: const Icon(Icons.business, size: 48, color: Color(0xFF2196F3)),
+                      backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1),
+                      child: const Icon(Icons.business, size: 48, color: Color(0xFF6D28D9)),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -54,7 +54,7 @@ class CompanyDetailsScreen extends StatelessWidget {
                     Text(
                       company.sector,
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: const Color(0xFF2196F3),
+                        color: const Color(0xFF6D28D9),
                         fontWeight: FontWeight.w600,
                       ),
                     ),

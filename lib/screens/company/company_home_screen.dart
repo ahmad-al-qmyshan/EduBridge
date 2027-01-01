@@ -38,7 +38,7 @@ class CompanyHomeScreen extends StatelessWidget {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
         }
 
         return SingleChildScrollView(
@@ -77,7 +77,7 @@ class CompanyHomeScreen extends StatelessWidget {
                     title: 'active_opportunities'.tr,
                     count: controller.postedOpportunities.value.toString(),
                     icon: Icons.work_outline,
-                    color: const Color(0xFF2196F3),
+                    color: const Color(0xFF6D28D9),
                     onTap: () {
                       if (Get.isRegistered<MainWrapperCompanyController>()) {
                         Get.find<MainWrapperCompanyController>().changePage(1);

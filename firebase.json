@@ -1,1 +1,32 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"edu-bridge-1","appId":"1:828381718375:android:6c75400ca60d57115af1c2","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"edu-bridge-1","configurations":{"android":"1:828381718375:android:6c75400ca60d57115af1c2","ios":"1:828381718375:ios:66cc24db8763921a5af1c2","macos":"1:828381718375:ios:66cc24db8763921a5af1c2","web":"1:828381718375:web:9bba19f0934454435af1c2","windows":"1:828381718375:web:36167b8e041a3b3d5af1c2"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "edu-bridge-1",
+          "appId": "1:828381718375:android:6c75400ca60d57115af1c2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "edu-bridge-1",
+          "configurations": {
+            "android": "1:828381718375:android:6c75400ca60d57115af1c2",
+            "ios": "1:828381718375:ios:66cc24db8763921a5af1c2",
+            "macos": "1:828381718375:ios:66cc24db8763921a5af1c2",
+            "web": "1:828381718375:web:9bba19f0934454435af1c2",
+            "windows": "1:828381718375:web:36167b8e041a3b3d5af1c2"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

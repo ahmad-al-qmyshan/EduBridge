@@ -59,7 +59,9 @@ class CompanyReviewController extends GetxController {
 
       // 2. Fetch the Student Name from Firestore
       String studentName = "Unknown Student";
-      final studentDoc = await _firestore.collection('StudentModel').doc(studentId).get();
+      var studentDoc = await _firestore.collection('Students').doc(studentId).get();
+      if (!studentDoc.exists) studentDoc = await _firestore.collection('StudentModel').doc(studentId).get();
+      if (!studentDoc.exists) studentDoc = await _firestore.collection('students').doc(studentId).get();
       
       if (studentDoc.exists && studentDoc.data() != null) {
         final data = studentDoc.data()!;
@@ -85,7 +87,7 @@ class CompanyReviewController extends GetxController {
       // 5. Success Feedback
       Get.snackbar('Success', 'Thank you! Your review has been submitted.',
           snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: const Color(0xFF2196F3),
+          backgroundColor: const Color(0xFF6D28D9),
           colorText: Colors.white);
     } catch (e) {
       Get.snackbar('Error', 'Failed to submit review: $e',

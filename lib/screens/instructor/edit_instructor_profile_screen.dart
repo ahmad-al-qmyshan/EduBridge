@@ -9,7 +9,7 @@ class EditInstructorProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(EditInstructorProfileController());
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -46,7 +46,7 @@ class EditInstructorProfileScreen extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryColor,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   minimumSize: const Size.fromHeight(55),
                   elevation: 0,
                 ),

@@ -22,7 +22,7 @@ class PostedOpportunitiesScreen extends StatelessWidget {
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(
-            child: CircularProgressIndicator(color: Color(0xFF2196F3)),
+            child: CircularProgressIndicator(color: Color(0xFF6D28D9)),
           );
         }
 

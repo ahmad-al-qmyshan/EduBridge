@@ -25,17 +25,17 @@ class _LoginScreenState extends State<LoginScreen> {
     return InputDecoration(
       labelText: label,
       labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-      prefixIcon: Icon(icon, color: const Color(0xFF4FA8E5), size: 20),
+      prefixIcon: Icon(icon, color: const Color(0xFF8B5CF6), size: 20),
       filled: true,
       fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD1E9FF), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFFE9D5FF), width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF4FA8E5), width: 1.8),
+        borderSide: const BorderSide(color: Color(0xFF8B5CF6), width: 1.8),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF4FA8E5)),
+          icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF8B5CF6)),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Icon(
                   Icons.lock_person_outlined,
                   size: 80,
-                  color: Color(0xFF4FA8E5),
+                  color: Color(0xFF8B5CF6),
                 ),
                 const SizedBox(height: 20),
 
@@ -149,7 +149,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF4FA8E5),
+                    color: Color(0xFF8B5CF6),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -203,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ElevatedButton(
                   onPressed: _isLoading ? null : _login,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4FA8E5),
+                    backgroundColor: const Color(0xFF8B5CF6),
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -240,7 +240,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: const Text(
                         "أنشئ حساباً",
                         style: TextStyle(
-                          color: Color(0xFF4FA8E5),
+                          color: Color(0xFF8B5CF6),
                           fontWeight: FontWeight.bold,
                         ),
                       ),

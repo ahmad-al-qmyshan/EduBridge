@@ -74,7 +74,7 @@ class EditInstructorProfileController extends GetxController {
       }
 
       Get.back();
-      Get.snackbar('Success', 'Profile updated successfully!', backgroundColor: const Color(0xFF2196F3), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar('Success', 'Profile updated successfully!', backgroundColor: const Color(0xFF6D28D9), colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } catch (e) {
       Get.snackbar('Error', 'Failed to update profile: $e', backgroundColor: Colors.redAccent, colorText: Colors.white, snackPosition: SnackPosition.BOTTOM);
     } finally {

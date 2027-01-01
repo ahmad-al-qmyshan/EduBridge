@@ -26,8 +26,8 @@ class CompanyStudentsScreen extends StatelessWidget {
               backgroundColor: theme.scaffoldBackgroundColor,
               elevation: 0,
               bottom: TabBar(
-                indicatorColor: const Color(0xFF2196F3),
-                labelColor: const Color(0xFF2196F3),
+                indicatorColor: const Color(0xFF6D28D9),
+                labelColor: const Color(0xFF6D28D9),
                 unselectedLabelColor: Colors.grey,
                 indicatorWeight: 3,
                 tabs: [
@@ -48,10 +48,10 @@ class CompanyStudentsScreen extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2196F3),
+                      backgroundColor: const Color(0xFF6D28D9),
                       foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(50),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
                   ),
@@ -59,7 +59,7 @@ class CompanyStudentsScreen extends StatelessWidget {
                 Expanded(
                   child: Obx(() {
                     if (controller.isLoading.value) {
-                      return const Center(child: CircularProgressIndicator(color: Color(0xFF2196F3)));
+                      return const Center(child: CircularProgressIndicator(color: Color(0xFF6D28D9)));
                     }
                     return TabBarView(
                       children: [
@@ -115,8 +115,8 @@ class CompanyStudentsScreen extends StatelessWidget {
           color: theme.cardColor,
           child: ExpansionTile(
             leading: CircleAvatar(
-              backgroundColor: const Color(0xFF2196F3).withOpacity(0.1),
-              child: const Icon(Icons.person_outline, color: Color(0xFF2196F3)),
+              backgroundColor: const Color(0xFF6D28D9).withOpacity(0.1),
+              child: const Icon(Icons.person_outline, color: Color(0xFF6D28D9)),
             ),
             title: Text(name, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             subtitle: Text('$major • ${'gpa'.tr}: $gpa', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600])),
@@ -131,7 +131,7 @@ class CompanyStudentsScreen extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  icon: const Icon(Icons.chat_bubble_outline, color: Color(0xFF2196F3)),
+                  icon: const Icon(Icons.chat_bubble_outline, color: Color(0xFF6D28D9)),
                   tooltip: 'chat_with_student'.tr,
                   onPressed: () {
                     // Future Navigation logic: Get.to(() => ChatScreen(partnerId: app.studentId));
@@ -184,7 +184,7 @@ class CompanyStudentsScreen extends StatelessWidget {
                   fillColor: theme.cardColor,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: theme.dividerColor.withOpacity(0.1))),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF2196F3))),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF6D28D9))),
                 ),
               ),
               const SizedBox(height: 24),
@@ -198,10 +198,10 @@ class CompanyStudentsScreen extends StatelessWidget {
                   controller.sendBroadcastMessage(targetList, messageController.text);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2196F3),
+                  backgroundColor: const Color(0xFF6D28D9),
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(55),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
                 child: controller.isSending.value 

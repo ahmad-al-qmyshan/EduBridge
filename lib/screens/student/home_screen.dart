@@ -12,6 +12,7 @@ import 'package:edubridge/controllers/applications_controller.dart';
 import 'package:edubridge/screens/student/applications_screen.dart';
 import 'package:edubridge/screens/student/opportunity_details_screen.dart';
 import 'package:edubridge/screens/notifications_screen.dart';
+import 'package:edubridge/screens/student/ai_mentor_screen.dart';
 
 // =============================================================================
 // GetX Controller for Student Home
@@ -58,6 +59,9 @@ class StudentHomeController extends GetxController {
       var doc = await _firestore.collection('Students').doc(uid).get();
       if (!doc.exists) {
         doc = await _firestore.collection('StudentModel').doc(uid).get();
+      }
+      if (!doc.exists) {
+        doc = await _firestore.collection('students').doc(uid).get();
       }
 
       if (doc.exists) {
@@ -152,7 +156,7 @@ class StudentHomeScreen extends StatelessWidget {
                 studentName,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -162,6 +166,11 @@ class StudentHomeScreen extends StatelessWidget {
         const SizedBox(width: 16),
         Row(
           children: [
+            IconButton(
+              icon: const Icon(Icons.smart_toy_outlined),
+              tooltip: 'AI Mentor',
+              onPressed: () => Get.to(() => const AIMentorScreen()),
+            ),
             const NotificationBell(), // أيقونة الإشعارات
             IconButton(
               icon: const Icon(Icons.language_outlined),
@@ -260,7 +269,7 @@ class StudentHomeScreen extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 8),
-            Text(count, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.onBackground)),
+            Text(count, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
             Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.grey[600])),
           ],
         ),

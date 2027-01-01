@@ -20,10 +20,10 @@ class NotificationModel {
   factory NotificationModel.fromMap(Map<String, dynamic> data, String docId) {
     return NotificationModel(
       id: docId,
-      receiverId: data['receiverId'] ?? '',
+      receiverId: data['receiverId'] ?? data['userId'] ?? data['studentId'] ?? '',
       title: data['title'] ?? '',
       body: data['body'] ?? '',
-      timestamp: (data['timestamp'] as Timestamp).toDate(),
+      timestamp: ((data['timestamp'] ?? data['createdAt']) as Timestamp?)?.toDate() ?? DateTime.now(),
       isRead: data['isRead'] ?? false,
     );
   }

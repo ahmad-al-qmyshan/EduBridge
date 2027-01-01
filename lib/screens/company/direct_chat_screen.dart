@@ -13,7 +13,7 @@ class DirectChatScreen extends StatelessWidget {
     final args = Get.arguments as Map<String, dynamic>?;
     final partnerName = args?['partnerName'] ?? 'Chat';
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -94,7 +94,7 @@ class DirectChatScreen extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 filled: true,
                 fillColor: theme.scaffoldBackgroundColor,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(30), borderSide: BorderSide.none),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
               ),
             ),
           ),

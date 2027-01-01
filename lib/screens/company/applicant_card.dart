@@ -25,7 +25,7 @@ class ApplicantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     // استخراج بيانات الطالب من الخريطة المجلوبة مسبقاً في المتحكم
     final studentData = controller.studentDetails[application.studentId];
@@ -124,7 +124,7 @@ class ApplicantCard extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primaryColor,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           elevation: 0,
                         ),
@@ -141,7 +141,7 @@ class ApplicantCard extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: primaryColor,
                           side: const BorderSide(color: primaryColor),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
                       ),
@@ -162,7 +162,7 @@ class ApplicantCard extends StatelessWidget {
                         side: const BorderSide(color: Colors.redAccent),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       child: Text('reject'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -178,7 +178,7 @@ class ApplicantCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       child: Text('accept'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -200,7 +200,7 @@ class ApplicantCard extends StatelessWidget {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: Text('complete_internship'.tr, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),

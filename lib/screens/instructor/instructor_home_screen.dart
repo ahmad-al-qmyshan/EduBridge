@@ -15,7 +15,7 @@ class InstructorHomeScreen extends StatelessWidget {
     final controller = Get.put(InstructorHomeController());
     final settingsController = Get.find<SettingsController>();
     final theme = Theme.of(context);
-    const primaryColor = Color(0xFF2196F3);
+    const primaryColor = Color(0xFF6D28D9);
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,

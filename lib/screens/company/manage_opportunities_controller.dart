@@ -65,12 +65,40 @@ class ManageOpportunitiesController extends GetxController {
       textCancel: 'cancel'.tr == 'cancel' ? 'Cancel' : 'cancel'.tr,
       confirmTextColor: Colors.white,
       buttonColor: Colors.redAccent,
-      cancelTextColor: const Color(0xFF2196F3),
+      cancelTextColor: const Color(0xFF6D28D9),
       onConfirm: () {
         Get.back(); // Close dialog
         deleteOpportunity(id);
       },
     );
+  }
+
+  Future<void> updateOpportunity(
+    String id, {
+    required String title,
+    required String location,
+    required String description,
+    required String duration,
+    required String salary,
+  }) async {
+    try {
+      await _firestore.collection('Opportunities').doc(id).update({
+        'title': title.trim(),
+        'location': location.trim(),
+        'description': description.trim(),
+        'duration': duration.trim(),
+        'salary': salary.trim(),
+      });
+      Get.snackbar('Success', 'Opportunity updated successfully.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green,
+          colorText: Colors.white);
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to update opportunity: $e',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.redAccent,
+          colorText: Colors.white);
+    }
   }
 
   Future<void> toggleOpportunityStatus(String id, bool currentStatus) async {

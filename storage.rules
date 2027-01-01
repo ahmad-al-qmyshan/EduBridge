@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// EduBridge Storage rules — prepared locally, NOT deployed by this change.
+// The current Dart code does not use Firebase Storage. Until the upload
+// paths are confirmed in Firebase Console, only a user's own
+// users/{uid}/... prefix is accessible, with a 10 MB limit. Verify the
+// real CV/profile-image paths before publishing; if companies or
+// instructors must read student CVs, add a narrow read rule for that exact
+// prefix instead of opening the bucket.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{userId}/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null &&
+        request.auth.uid == userId &&
+        request.resource.size < 10 * 1024 * 1024;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

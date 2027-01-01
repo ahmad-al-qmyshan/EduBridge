@@ -52,7 +52,9 @@ class ProfileController extends GetxController {
       final user = _auth.currentUser;
       if (user == null) return;
 
-      final doc = await _firestore.collection('Students').doc(user.uid).get();
+      var doc = await _firestore.collection('Students').doc(user.uid).get();
+      if (!doc.exists) doc = await _firestore.collection('StudentModel').doc(user.uid).get();
+      if (!doc.exists) doc = await _firestore.collection('students').doc(user.uid).get();
 
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
@@ -85,7 +87,13 @@ class ProfileController extends GetxController {
         'linkedIn': linkedInController.text.trim(),
       };
 
-      await _firestore.collection('Students').doc(user.uid).update(updatedData);
+      final profileDoc = await _firestore.collection('Students').doc(user.uid).get();
+      final collection = profileDoc.exists
+          ? 'Students'
+          : (await _firestore.collection('StudentModel').doc(user.uid).get()).exists
+              ? 'StudentModel'
+              : 'students';
+      await _firestore.collection(collection).doc(user.uid).set(updatedData, SetOptions(merge: true));
 
       // Instantly update local UI reactive variables
       phone.value = updatedData['phone']!;

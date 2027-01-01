@@ -43,7 +43,7 @@ class CompanyMainWrapper extends StatelessWidget {
             currentIndex: controller.currentIndex.value,
             onTap: controller.changeTab,
             backgroundColor: theme.scaffoldBackgroundColor,
-            selectedItemColor: const Color(0xFF2196F3), // Vibrant Blue
+            selectedItemColor: const Color(0xFF6D28D9), // EduBridge Purple
             unselectedItemColor: Colors.grey,
             type: BottomNavigationBarType.fixed,
             elevation: 0,

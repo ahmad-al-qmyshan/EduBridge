@@ -146,10 +146,10 @@ class NotificationsScreen extends StatelessWidget {
             final notif = controller.notifications[index];
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              tileColor: notif.isRead ? Colors.transparent : const Color(0xFF2196F3).withOpacity(0.05),
+              tileColor: notif.isRead ? Colors.transparent : const Color(0xFF6D28D9).withOpacity(0.05),
               leading: CircleAvatar(
-                backgroundColor: notif.isRead ? theme.dividerColor.withOpacity(0.1) : const Color(0xFF2196F3).withOpacity(0.2),
-                child: Icon(Icons.notifications_active_outlined, color: notif.isRead ? Colors.grey : const Color(0xFF2196F3)),
+                backgroundColor: notif.isRead ? theme.dividerColor.withOpacity(0.1) : const Color(0xFF6D28D9).withOpacity(0.2),
+                child: Icon(Icons.notifications_active_outlined, color: notif.isRead ? Colors.grey : const Color(0xFF6D28D9)),
               ),
               title: Text(notif.title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: notif.isRead ? FontWeight.normal : FontWeight.bold)),
               subtitle: Padding(padding: const EdgeInsets.only(top: 4.0), child: Text(notif.body, style: theme.textTheme.bodyMedium)),

@@ -219,7 +219,7 @@ class ApplicationsController extends GetxController {
       Get.snackbar(
         'Success',
         'Application submitted successfully!',
-        backgroundColor: const Color(0xFF2196F3),
+        backgroundColor: const Color(0xFF6D28D9),
         colorText: Colors.white,
         snackPosition: SnackPosition.BOTTOM,
       );
