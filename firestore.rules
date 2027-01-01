@@ -232,7 +232,11 @@ service cloud.firestore {
     }
 
     match /Favorites/{favoriteId} {
-      allow get, list: if signedIn() && resource.data.studentId == uid();
+      // get must also succeed for a not-yet-saved favorite (resource == null)
+      // so the details screen can stream its saved state.
+      allow get: if signedIn() &&
+        (resource == null || resource.data.studentId == uid());
+      allow list: if signedIn() && resource.data.studentId == uid();
       allow create: if isStudent() &&
         request.resource.data.studentId == uid() &&
         request.resource.data.opportunityId is string &&
