@@ -24,20 +24,20 @@ service cloud.firestore {
     // on 2027-01-01), so each role check spells out its collections.
     function isStudent() {
       return signedIn() && (
-        exists(/databases/$(database)/documents/Students/$(uid())) ||
-        exists(/databases/$(database)/documents/StudentModel/$(uid())) ||
-        exists(/databases/$(database)/documents/students/$(uid())));
+        exists(/databases/$(database)/documents/Students/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/StudentModel/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/students/$(request.auth.uid)));
     }
     function isCompany() {
       return signedIn() && (
-        exists(/databases/$(database)/documents/Companies/$(uid())) ||
-        exists(/databases/$(database)/documents/CompanyModel/$(uid())) ||
-        exists(/databases/$(database)/documents/companies/$(uid())));
+        exists(/databases/$(database)/documents/Companies/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/CompanyModel/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/companies/$(request.auth.uid)));
     }
     function isInstructor() {
       return signedIn() && (
-        exists(/databases/$(database)/documents/Instructors/$(uid())) ||
-        exists(/databases/$(database)/documents/InstructorModel/$(uid())));
+        exists(/databases/$(database)/documents/Instructors/$(request.auth.uid)) ||
+        exists(/databases/$(database)/documents/InstructorModel/$(request.auth.uid)));
     }
     function ownProfile(userId) {
       return signedIn() && uid() == userId;
