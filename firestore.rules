@@ -19,23 +19,25 @@ service cloud.firestore {
     function uid() {
       return request.auth.uid;
     }
-    function profileExists(collection) {
-      return signedIn() &&
-        exists(/databases/$(database)/documents/$(collection)/$(uid()));
-    }
+    // Explicit paths per collection: a dynamic collection segment in
+    // exists() errors in the rules engine (verified in Rules Playground
+    // on 2027-01-01), so each role check spells out its collections.
     function isStudent() {
-      return profileExists('Students') ||
-        profileExists('StudentModel') ||
-        profileExists('students');
+      return signedIn() && (
+        exists(/databases/$(database)/documents/Students/$(uid())) ||
+        exists(/databases/$(database)/documents/StudentModel/$(uid())) ||
+        exists(/databases/$(database)/documents/students/$(uid())));
     }
     function isCompany() {
-      return profileExists('Companies') ||
-        profileExists('CompanyModel') ||
-        profileExists('companies');
+      return signedIn() && (
+        exists(/databases/$(database)/documents/Companies/$(uid())) ||
+        exists(/databases/$(database)/documents/CompanyModel/$(uid())) ||
+        exists(/databases/$(database)/documents/companies/$(uid())));
     }
     function isInstructor() {
-      return profileExists('Instructors') ||
-        profileExists('InstructorModel');
+      return signedIn() && (
+        exists(/databases/$(database)/documents/Instructors/$(uid())) ||
+        exists(/databases/$(database)/documents/InstructorModel/$(uid())));
     }
     function ownProfile(userId) {
       return signedIn() && uid() == userId;
